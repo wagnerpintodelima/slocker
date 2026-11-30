@@ -273,3 +273,518 @@
 2026-04-07 16:57:56,307 [INFO] backend.services.mqtt_listener:243 - Inventario vazio recebido. automation=smx-000-001 folder=/Sessions
 2026-04-07 16:58:03,567 [WARNING] backend.services.mqtt_listener:141 - Payload MQTT invalido. automation=smx-000-001 topic=/smx-000-001/uc/to/broker
 2026-04-07 16:59:20,443 [INFO] backend.services.mqtt_listener:90 - Listener MQTT interrompido manualmente.
+2026-11-27 08:56:11,741 [INFO] django.server:161 - "GET /gestao/login/ HTTP/1.1" 200 6268
+2026-11-27 08:56:42,626 [INFO] django.server:161 - "GET / HTTP/1.1" 302 0
+2026-11-27 08:56:42,635 [INFO] django.server:161 - "GET /gestao/login/ HTTP/1.1" 200 6268
+2026-11-27 08:56:42,839 [INFO] django.server:161 - "GET /static/backend/vendor/quill/quill.snow.css HTTP/1.1" 200 25688
+2026-11-27 08:56:42,843 [INFO] django.server:161 - "GET /static/backend/vendor/quill/quill.bubble.css HTTP/1.1" 200 26225
+2026-11-27 08:56:42,849 [INFO] django.server:161 - "GET /static/backend/node_modules/jquery-toast-plugin/src/jquery.toast.css HTTP/1.1" 200 4913
+2026-11-27 08:56:42,850 [INFO] django.server:161 - "GET /static/backend/vendor/boxicons/css/boxicons.min.css HTTP/1.1" 200 68028
+2026-11-27 08:56:42,852 [INFO] django.server:161 - "GET /static/backend/node_modules/jquery-toast-plugin/src/jquery.toast.js HTTP/1.1" 200 13428
+2026-11-27 08:56:42,852 [INFO] django.server:161 - "GET /static/backend/node_modules/jquery/dist/jquery.min.js HTTP/1.1" 200 87535
+2026-11-27 08:56:42,853 [INFO] django.server:161 - "GET /static/backend/vendor/remixicon/remixicon.css HTTP/1.1" 200 125964
+2026-11-27 08:56:42,855 [INFO] django.server:161 - "GET /static/backend/img/logo_smainex.png HTTP/1.1" 200 186706
+2026-11-27 08:56:43,020 [INFO] django.server:161 - "GET /static/backend/img/32x32.png HTTP/1.1" 200 2269
+2026-11-27 08:56:53,512 [INFO] django.server:161 - "POST /gestao/login/do HTTP/1.1" 200 7124
+2026-11-27 08:57:00,385 [INFO] django.server:161 - "POST /gestao/login/do HTTP/1.1" 200 7124
+2026-11-27 08:59:15,185 [INFO] django.server:161 - "POST /gestao/login/do HTTP/1.1" 200 7124
+2026-11-27 08:59:34,641 [INFO] django.server:161 - "POST /gestao/login/do HTTP/1.1" 302 0
+2026-11-27 08:59:38,293 [INFO] django.server:161 - "GET /gestao/dashboard/ HTTP/1.1" 200 51726
+2026-11-27 08:59:38,325 [INFO] django.server:161 - "GET /static/backend/node_modules/sweetalert2/dist/sweetalert2.css HTTP/1.1" 200 26040
+2026-11-27 08:59:38,337 [INFO] django.server:161 - "GET /static/backend/libraries/jQuery-Mask-Plugin/dist/jquery.mask.min.js HTTP/1.1" 200 8346
+2026-11-27 08:59:38,337 [INFO] django.server:161 - "GET /static/backend/node_modules/sweetalert2/dist/sweetalert2.min.js HTTP/1.1" 200 43365
+2026-11-27 08:59:38,339 [INFO] django.server:161 - "GET /static/backend/js/main.js HTTP/1.1" 200 9448
+2026-11-27 08:59:38,348 [INFO] django.server:161 - "GET /static/backend/js/gerais.js HTTP/1.1" 200 5367
+2026-11-27 08:59:38,355 [INFO] django.server:161 - "GET /static/backend/vendor/tinymce/tinymce.min.js HTTP/1.1" 200 424766
+2026-11-27 08:59:38,362 [INFO] django.server:161 - "GET /static/backend/vendor/quill/quill.min.js HTTP/1.1" 200 216340
+2026-11-27 08:59:38,366 [INFO] django.server:161 - "GET /static/backend/vendor/apexcharts/apexcharts.min.js HTTP/1.1" 200 515592
+2026-11-27 08:59:38,370 [INFO] django.server:161 - "GET /static/backend/vendor/echarts/echarts.min.js HTTP/1.1" 200 1024740
+2026-11-27 09:00:05,057 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 25311
+2026-11-27 09:01:01,130 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/new HTTP/1.1" 200 26531
+2026-11-27 09:01:25,027 [INFO] django.server:161 - "POST /gestao/terminal/ponto/terminal/new HTTP/1.1" 302 0
+2026-11-27 09:01:26,273 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 27019
+2026-11-27 09:07:49,608 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29508
+2026-11-27 09:08:09,132 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 25666
+2026-11-27 09:08:13,146 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/new?client=14 HTTP/1.1" 200 27191
+2026-11-27 09:32:26,625 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 25666
+2026-11-27 09:32:29,978 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 25666
+2026-11-27 09:32:30,031 [INFO] django.server:161 - "GET /static/backend/img/32x32.png HTTP/1.1" 200 2269
+2026-11-27 09:33:31,462 [WARNING] django.server:161 - "POST /terminal/ponto/api/colaboradores HTTP/1.1" 404 3252
+2026-11-27 09:37:30,359 [INFO] django.server:161 - "POST /terminal/ponto/api/colaboradores HTTP/1.1" 200 167
+2026-11-27 09:39:22,032 [INFO] django.server:161 - "POST /terminal/ponto/api/colaboradores HTTP/1.1" 200 167
+2026-11-27 09:39:41,693 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33248
+2026-11-27 09:39:43,120 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 404 5081
+2026-11-27 09:39:43,129 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 404 5081
+2026-11-27 09:39:43,155 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 404 5081
+2026-11-27 09:39:43,155 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 404 5081
+2026-11-27 09:39:43,164 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 404 5081
+2026-11-27 09:39:43,167 [WARNING] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 404 5081
+2026-11-27 10:21:33,325 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:33,360 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:37,157 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:37,159 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:40,939 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:40,975 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:44,832 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:44,833 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:48,689 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:48,724 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:52,499 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:52,534 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:21:56,289 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:21:56,290 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:22:00,101 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:22:00,135 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:22:05,890 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:22:05,925 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:22:09,711 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:22:09,746 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:22:13,472 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:22:13,476 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:35,942 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:35,977 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:39,764 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:39,798 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:43,596 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:43,617 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:47,443 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:47,445 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:51,324 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:51,358 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:55,114 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:55,149 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:26:58,986 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:26:58,988 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:27:02,731 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:27:02,766 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:27:08,528 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:27:08,563 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:27:12,360 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:27:12,394 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:27:16,194 [ERROR] django.request:224 - Not Implemented: /terminal/ponto/api/new
+2026-11-27 10:27:16,229 [ERROR] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 501 1064
+2026-11-27 10:31:44,130 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:31:53,359 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:02,530 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:11,718 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:20,837 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:29,971 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:39,214 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:48,333 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:32:57,452 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:33:06,629 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:33:15,776 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 809
+2026-11-27 10:47:17,269 [ERROR] django.request:224 - Internal Server Error: /gestao/terminal/ponto/colaboradores/
+Traceback (most recent call last):
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\exception.py", line 47, in inner
+    response = get_response(request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\contrib\auth\decorators.py", line 21, in _wrapped_view
+    return view_func(request, *args, **kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\views\decorators\http.py", line 40, in inner
+    return func(request, *args, **kwargs)
+  File "C:\Users\wagne\Desktop\Projetos\slocker/Backend\backend\Controller\TerminalPontoController.py", line 97, in colaboradorIndexView
+    if upload:
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\shortcuts.py", line 19, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\backends\django.py", line 61, in render
+    return self.template.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 170, in render
+    return self._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader_tags.py", line 150, in render
+    return compiled_parent._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\defaulttags.py", line 519, in render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\defaulttags.py", line 449, in render
+    url = reverse(view_name, args=args, kwargs=kwargs, current_app=current_app)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\urls\base.py", line 86, in reverse
+    return resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\urls\resolvers.py", line 698, in _reverse_with_prefix
+    raise NoReverseMatch(msg)
+django.urls.exceptions.NoReverseMatch: Reverse for 'TerminalPontoJornadaIndexView' not found. 'TerminalPontoJornadaIndexView' is not a valid view function or pattern name.
+2026-11-27 10:47:17,272 [ERROR] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 500 196569
+2026-11-27 10:47:40,550 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33389
+2026-11-27 10:47:42,014 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 10:47:42,035 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 10:47:42,038 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 10:47:42,042 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 10:47:42,043 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 10:47:42,051 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 10:47:49,117 [ERROR] django.request:224 - Internal Server Error: /gestao/terminal/ponto/jornadas/
+Traceback (most recent call last):
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedTable: relation "terminal_ponto_jornada" does not exist
+LINE 1: ..."client"."updated_at", "client"."updated_by" FROM "terminal_...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\exception.py", line 47, in inner
+    response = get_response(request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\contrib\auth\decorators.py", line 21, in _wrapped_view
+    return view_func(request, *args, **kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\views\decorators\http.py", line 40, in inner
+    return func(request, *args, **kwargs)
+  File "C:\Users\wagne\Desktop\Projetos\slocker/Backend\backend\Controller\TerminalPontoController.py", line 171, in jornadaIndexView
+    return render(request, 'TerminalPonto/jornadas.html', {
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\shortcuts.py", line 19, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\backends\django.py", line 61, in render
+    return self.template.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 170, in render
+    return self._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader_tags.py", line 150, in render
+    return compiled_parent._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader_tags.py", line 62, in render
+    result = block.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\defaulttags.py", line 314, in render
+    if match:
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 284, in __bool__
+    self._fetch_all()
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\sql\compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: relation "terminal_ponto_jornada" does not exist
+LINE 1: ..."client"."updated_at", "client"."updated_by" FROM "terminal_...
+                                                             ^
+
+2026-11-27 10:47:49,123 [ERROR] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 500 238128
+2026-11-27 10:48:26,621 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 25449
+2026-11-27 10:48:36,719 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new HTTP/1.1" 200 27749
+2026-11-27 10:49:10,274 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/new HTTP/1.1" 302 0
+2026-11-27 10:49:11,568 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 27153
+2026-11-27 10:50:37,529 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new HTTP/1.1" 200 27749
+2026-11-27 10:54:14,042 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new HTTP/1.1" 200 27747
+2026-11-27 10:54:23,850 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 26977
+2026-11-27 10:54:42,171 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 26711
+2026-11-27 10:54:46,984 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 29614
+2026-11-27 10:57:41,735 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 29538
+2026-11-27 10:58:03,910 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 27012
+2026-11-27 10:58:12,337 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 200 27320
+2026-11-27 10:58:18,839 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 302 0
+2026-11-27 10:58:20,231 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 27459
+2026-11-27 10:59:00,072 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 200 27320
+2026-11-27 10:59:06,786 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 302 0
+2026-11-27 10:59:08,165 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 27459
+2026-11-27 10:59:12,820 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new?client=14 HTTP/1.1" 200 27240
+2026-11-27 10:59:27,834 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 27012
+2026-11-27 10:59:47,117 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new?client=14 HTTP/1.1" 200 27240
+2026-11-27 11:00:04,748 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/new?client=14 HTTP/1.1" 302 0
+2026-11-27 11:00:06,176 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 28481
+2026-11-27 11:00:46,064 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 200 27320
+2026-11-27 11:01:00,123 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/edit/1?client=14 HTTP/1.1" 302 0
+2026-11-27 11:01:01,514 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 28499
+2026-11-27 11:01:05,768 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/edit/2?client=14 HTTP/1.1" 200 27320
+2026-11-27 11:01:14,641 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/edit/2?client=14 HTTP/1.1" 302 0
+2026-11-27 11:01:16,046 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 28510
+2026-11-27 11:02:30,190 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 26711
+2026-11-27 11:02:38,312 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29573
+2026-11-27 13:28:01,493 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29573
+2026-11-27 13:28:16,262 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33531
+2026-11-27 13:28:17,690 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 13:28:17,690 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 13:28:17,692 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 13:28:17,692 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 13:28:17,710 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 13:28:17,714 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 13:28:21,880 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/new?client=14 HTTP/1.1" 200 27330
+2026-11-27 13:28:31,324 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33531
+2026-11-27 13:28:32,737 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 13:28:32,747 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 13:28:32,753 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 13:28:32,764 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 13:28:32,779 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 13:28:32,779 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:20:14,339 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 26711
+2026-11-27 14:20:17,738 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29573
+2026-11-27 14:20:24,988 [ERROR] django.request:224 - Internal Server Error: /gestao/terminal/ponto/colaboradores/
+Traceback (most recent call last):
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+psycopg2.errors.UndefinedColumn: column terminal_ponto_colaborador.jornada does not exist
+LINE 1: ...dor" LEFT OUTER JOIN "terminal_ponto_jornada" ON ("terminal_...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\exception.py", line 47, in inner
+    response = get_response(request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\core\handlers\base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\contrib\auth\decorators.py", line 21, in _wrapped_view
+    return view_func(request, *args, **kwargs)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\views\decorators\http.py", line 40, in inner
+    return func(request, *args, **kwargs)
+  File "C:\Users\wagne\Desktop\Projetos\slocker/Backend\backend\Controller\TerminalPontoController.py", line 74, in colaboradorIndexView
+    return render(request, 'TerminalPonto/colaboradores.html', {
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\shortcuts.py", line 19, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\backends\django.py", line 61, in render
+    return self.template.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 170, in render
+    return self._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader_tags.py", line 150, in render
+    return compiled_parent._render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 162, in _render
+    return self.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\loader_tags.py", line 62, in render
+    result = block.nodelist.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 938, in render
+    bit = node.render_annotated(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\base.py", line 905, in render_annotated
+    return self.render(context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\template\defaulttags.py", line 314, in render
+    if match:
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 284, in __bool__
+    self._fetch_all()
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 1324, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\query.py", line 51, in __iter__
+    results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\models\sql\compiler.py", line 1175, in execute_sql
+    cursor.execute(sql, params)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 98, in execute
+    return super().execute(sql, params)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 66, in execute
+    return self._execute_with_wrappers(sql, params, many=False, executor=self._execute)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 75, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 79, in _execute
+    with self.db.wrap_database_errors:
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\utils.py", line 90, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "c:\Users\wagne\Desktop\Projetos\slocker\Backend\.venv\full\lib\site-packages\django\db\backends\utils.py", line 84, in _execute
+    return self.cursor.execute(sql, params)
+django.db.utils.ProgrammingError: column terminal_ponto_colaborador.jornada does not exist
+LINE 1: ...dor" LEFT OUTER JOIN "terminal_ponto_jornada" ON ("terminal_...
+                                                             ^
+
+2026-11-27 14:20:24,995 [ERROR] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 500 240696
+2026-11-27 14:21:18,435 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33532
+2026-11-27 14:21:19,897 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:21:19,898 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:21:19,909 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:21:19,912 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:21:19,912 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:21:19,915 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:21:31,092 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/edit/6?client=14 HTTP/1.1" 200 27932
+2026-11-27 14:21:32,495 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:21:41,423 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33532
+2026-11-27 14:21:42,846 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:21:42,851 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:21:42,854 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:21:42,864 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:21:42,864 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:21:42,866 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:21:52,165 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/edit/4?client=14 HTTP/1.1" 200 27927
+2026-11-27 14:21:53,549 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:22:00,701 [INFO] django.server:161 - "POST /gestao/terminal/ponto/colaboradores/edit/4?client=14 HTTP/1.1" 302 0
+2026-11-27 14:22:02,410 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 34011
+2026-11-27 14:22:03,828 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:22:03,861 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:22:03,861 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:22:03,861 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:22:03,862 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:22:03,862 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:32:11,669 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33779
+2026-11-27 14:32:13,128 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:32:13,130 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:32:13,142 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:32:13,143 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:32:13,145 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:32:13,147 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:32:18,828 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 27846
+2026-11-27 14:32:38,514 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?empresa=14&terminal=&colaborador=&inicio=2026-11-23&fim=2026-11-27&gerar=1 HTTP/1.1" 200 45677
+2026-11-27 14:32:53,415 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?empresa=14&terminal=&colaborador=&inicio=2026-11-23&fim=2026-11-27 HTTP/1.1" 200 27846
+2026-11-27 14:40:48,897 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29825
+2026-11-27 14:40:52,824 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29184
+2026-11-27 14:41:05,404 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 42178
+2026-11-27 14:42:01,695 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29796
+2026-11-27 14:42:04,606 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33779
+2026-11-27 14:42:06,036 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:42:06,036 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:42:06,036 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:42:06,042 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:42:06,045 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:42:06,047 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:42:10,443 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/edit/1?client=14 HTTP/1.1" 200 28150
+2026-11-27 14:42:11,827 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:42:18,015 [INFO] django.server:161 - "POST /gestao/terminal/ponto/colaboradores/edit/1?client=14 HTTP/1.1" 302 0
+2026-11-27 14:42:19,714 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 34251
+2026-11-27 14:42:21,137 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:42:21,140 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:42:21,174 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:42:21,200 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:42:21,202 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:42:21,202 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:42:25,933 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29825
+2026-11-27 14:42:29,255 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29184
+2026-11-27 14:42:35,963 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 42281
+2026-11-27 14:47:42,256 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51412
+2026-11-27 14:57:57,628 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 26934
+2026-11-27 14:58:18,735 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/edit/1 HTTP/1.1" 200 27014
+2026-11-27 14:58:41,809 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 26934
+2026-11-27 14:58:48,150 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/ HTTP/1.1" 200 29796
+2026-11-27 14:58:59,491 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33796
+2026-11-27 14:59:00,911 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:59:00,911 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:59:00,941 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 14:59:00,941 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:59:00,941 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:59:00,943 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:59:15,128 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/edit/6?client=14 HTTP/1.1" 200 28155
+2026-11-27 14:59:16,551 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:59:51,518 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/?client=14 HTTP/1.1" 200 33796
+2026-11-27 14:59:52,964 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/6?client=14 HTTP/1.1" 200 24419
+2026-11-27 14:59:52,964 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/3?client=14 HTTP/1.1" 200 25311
+2026-11-27 14:59:52,980 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/1?client=14 HTTP/1.1" 200 17342
+2026-11-27 14:59:52,980 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/4?client=14 HTTP/1.1" 200 23374
+2026-11-27 14:59:52,982 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/5?client=14 HTTP/1.1" 200 28820
+2026-11-27 14:59:52,982 [INFO] django.server:161 - "GET /gestao/terminal/ponto/colaboradores/foto/2?client=14 HTTP/1.1" 200 19286
+2026-11-27 15:00:39,094 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/ HTTP/1.1" 200 29761
+2026-11-27 15:00:42,170 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 28286
+2026-11-27 15:00:49,419 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/new?client=14 HTTP/1.1" 200 27463
+2026-11-27 15:01:30,600 [INFO] django.server:161 - "POST /gestao/terminal/ponto/jornadas/new?client=14 HTTP/1.1" 302 0
+2026-11-27 15:01:31,981 [INFO] django.server:161 - "GET /gestao/terminal/ponto/jornadas/?client=14 HTTP/1.1" 200 29766
+2026-11-27 15:01:52,793 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29825
+2026-11-27 15:01:58,265 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29184
+2026-11-27 15:03:27,383 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=6&periodo=mes_atual&gerar=1 HTTP/1.1" 200 47921
+2026-11-27 15:04:22,014 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29825
+2026-11-27 15:04:25,259 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29184
+2026-11-27 15:04:31,167 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51412
+2026-11-27 15:24:18,982 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 52119
+2026-11-27 15:28:42,963 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 58912
+2026-11-27 15:31:14,519 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55354
+2026-11-27 16:13:41,275 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 45460
+2026-11-27 16:15:11,037 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 45460
+2026-11-27 16:15:41,964 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 47356
+2026-11-27 16:17:34,586 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 49889
+2026-11-27 16:17:39,303 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 49889
+2026-11-27 16:18:35,122 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 47356
+2026-11-27 16:22:28,439 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 49030
+2026-11-27 16:22:43,935 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 49334
+2026-11-27 16:26:30,731 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51801
+2026-11-27 16:29:20,529 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51791
+2026-11-27 16:29:34,059 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51830
+2026-11-27 16:31:56,030 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51965
+2026-11-27 16:33:58,149 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 44507
+2026-11-27 16:36:58,197 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51949
+2026-11-27 16:43:27,566 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 51949
+2026-11-27 16:49:37,572 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 52215
+2026-11-27 16:50:02,408 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 52947
+2026-11-27 17:02:01,988 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 54586
+2026-11-27 17:09:27,207 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55172
+2026-11-27 17:13:57,734 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55172
+2026-11-27 17:17:41,618 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55126
+2026-11-30 08:21:15,603 [INFO] django.server:161 - "GET / HTTP/1.1" 302 0
+2026-11-30 08:21:15,722 [INFO] django.server:161 - "GET /gestao/login/ HTTP/1.1" 200 6268
+2026-11-30 08:21:33,976 [INFO] django.server:161 - "POST /gestao/login/do HTTP/1.1" 302 0
+2026-11-30 08:21:37,825 [INFO] django.server:161 - "GET /gestao/dashboard/ HTTP/1.1" 200 52086
+2026-11-30 08:21:37,996 [INFO] django.server:161 - "GET /static/backend/vendor/quill/quill.min.js HTTP/1.1" 200 216340
+2026-11-30 08:21:37,996 [INFO] django.server:161 - "GET /static/backend/vendor/apexcharts/apexcharts.min.js HTTP/1.1" 200 515592
+2026-11-30 08:21:38,001 [INFO] django.server:161 - "GET /static/backend/vendor/echarts/echarts.min.js HTTP/1.1" 200 1024740
+2026-11-30 10:14:46,951 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29826
+2026-11-30 10:14:50,638 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29246
+2026-11-30 10:15:01,291 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55488
+2026-11-30 10:15:14,143 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 27985
+2026-11-30 10:15:27,466 [INFO] django.server:161 - "POST /gestao/terminal/ponto/terminal/delete/2 HTTP/1.1" 302 0
+2026-11-30 10:15:28,718 [INFO] django.server:161 - "GET /gestao/terminal/ponto/terminal/ HTTP/1.1" 200 28513
+2026-11-30 10:28:11,937 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29826
+2026-11-30 10:28:16,022 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29246
+2026-11-30 10:28:20,066 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=&periodo=mes_atual&gerar=1 HTTP/1.1" 200 177374
+2026-11-30 10:29:05,474 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 29826
+2026-11-30 10:29:08,734 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29246
+2026-11-30 10:29:14,051 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 55488
+2026-11-30 10:44:12,293 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56594
+2026-11-30 10:44:20,643 [INFO] django.server:161 - "GET /gestao/terminal/ponto/ajustes/ HTTP/1.1" 200 29979
+2026-11-30 10:44:23,736 [INFO] django.server:161 - "GET /gestao/terminal/ponto/ajustes/?client=14 HTTP/1.1" 200 26680
+2026-11-30 10:44:43,278 [INFO] django.server:161 - "GET /gestao/terminal/ponto/ajustes/?client=14&colaborador=1&dia=2026-11-23 HTTP/1.1" 200 31912
+2026-11-30 10:45:35,906 [INFO] django.server:161 - "POST /gestao/terminal/ponto/ajustes/?client=14&colaborador=1&dia=2026-11-23 HTTP/1.1" 302 0
+2026-11-30 10:45:39,460 [INFO] django.server:161 - "GET /gestao/terminal/ponto/ajustes/?client=14&colaborador=1&dia=2026-11-23 HTTP/1.1" 200 32834
+2026-11-30 10:45:52,057 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/ HTTP/1.1" 200 30032
+2026-11-30 10:45:55,230 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14 HTTP/1.1" 200 29452
+2026-11-30 10:46:00,785 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56765
+2026-11-30 11:05:44,870 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56765
+2026-11-30 11:33:47,731 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56631
+2026-11-30 11:33:57,399 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:33:57,409 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:33:57,409 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 201 229
+2026-11-30 11:33:57,442 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:33:57,442 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:34:00,440 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:34:00,447 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:34:00,559 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:34:07,710 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56631
+2026-11-30 11:34:12,669 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56631
+2026-11-30 11:35:40,678 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237

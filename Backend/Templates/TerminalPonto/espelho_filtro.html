@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Espelho de Ponto{% endblock %}
+{% block body %}
+<div class="col-12">
+  <div class="pagetitle">
+    <h1>Espelho de Ponto</h1>
+    <nav><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'EspelhoPontoReportView' %}">Empresas</a></li>
+      <li class="breadcrumb-item active">{{ empresa.razao_social }}</li>
+    </ol></nav>
+  </div>
+  <div class="card">
+    <div class="card-body pt-3">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">{{ empresa.razao_social }}</h2>
+        <a class="btn btn-outline-secondary" href="{% url 'EspelhoPontoReportView' %}">Trocar empresa</a>
+      </div>
+      <form method="get" class="row g-3">
+        <input type="hidden" name="client" value="{{ empresa.pk }}">
+        {% for campo in form %}
+        <div class="col-md-6{% if campo.name == 'inicio' or campo.name == 'fim' %} espelho-data-personalizada{% endif %}">
+          <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        {% for erro in form.non_field_errors %}<div class="col-12 text-danger">{{ erro }}</div>{% endfor %}
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary" name="gerar" value="1">Gerar relatório</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const terminalEspelho = document.getElementById('id_terminal');
+  const colaboradorEspelho = document.getElementById('id_colaborador');
+  const opcoesColaboradorEspelho = Array.from(colaboradorEspelho.options);
+  const periodoEspelho = document.getElementById('id_periodo');
+
+  function atualizarColaboradoresEspelho() {
+    const selecionado = colaboradorEspelho.value;
+    const disponiveis = opcoesColaboradorEspelho.filter(
+      opcao => !terminalEspelho.value || !opcao.value || opcao.dataset.terminais.split(' ').includes(terminalEspelho.value)
+    );
+    colaboradorEspelho.replaceChildren(...disponiveis);
+    colaboradorEspelho.value = disponiveis.some(opcao => opcao.value === selecionado) ? selecionado : '';
+  }
+
+  function atualizarDatasEspelho() {
+    const personalizado = periodoEspelho.value === 'personalizado';
+    document.querySelectorAll('.espelho-data-personalizada').forEach(campo => {
+      campo.hidden = !personalizado;
+      campo.querySelector('input').disabled = !personalizado;
+      campo.querySelector('input').required = personalizado;
+    });
+  }
+
+  terminalEspelho.addEventListener('change', atualizarColaboradoresEspelho);
+  periodoEspelho.addEventListener('change', atualizarDatasEspelho);
+  atualizarColaboradoresEspelho();
+  atualizarDatasEspelho();
+</script>
+{% endblock %}

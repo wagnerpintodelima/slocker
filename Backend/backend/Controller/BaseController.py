@@ -4,7 +4,6 @@ from django.core.files.storage import FileSystemStorage
 import os
 import hashlib
 import datetime
-from slock.settings import SECRET_KEY_SMX, SECRET_KEY
 from django.http import FileResponse, Http404
 from django.conf import settings
 import base64
@@ -68,7 +67,7 @@ def getHash():
     ano = today.year        
     
     # Concatena os valores de data e chave secreta
-    data = f'{dia}-{mes}-{ano}-{SECRET_KEY}'    # Essa é para os gps antigos    
+    data = f'{dia}-{mes}-{ano}-{settings.SECRET_KEY}'    # Essa é para os gps antigos
     
     # Gera o hash SHA-256
     hash_value = hashlib.sha256(data.encode()).hexdigest()  
@@ -84,7 +83,7 @@ def getHashSMX():
     ano = today.year        
     
     # Concatena os valores de data e chave secreta
-    data = f'{dia}-{mes}-{ano}-{SECRET_KEY_SMX}'    # Essa é para os gps antigos    
+    data = f'{dia}-{mes}-{ano}-{settings.SECRET_KEY_SMX}'    # Essa é para os gps antigos
     
     # Gera o hash SHA-256
     hash_value = hashlib.sha256(data.encode()).hexdigest()  

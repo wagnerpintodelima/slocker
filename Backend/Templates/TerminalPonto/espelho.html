@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Espelho de Ponto{% endblock %}
+
+{% block css %}
+<style>
+  .espelho-cabecalho { border: 1px solid #dbe3ee; border-top: 3px solid #17365c; border-radius: .65rem; background: #fff; }
+  .espelho-identificacao, .espelho-resumo { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; }
+  .espelho-identificacao { border-bottom: 1px solid #dbe3ee; padding: 1rem 1.25rem; }
+  .espelho-resumo { align-items: center; padding: .85rem 1.25rem; }
+  .espelho-identificacao h2, .espelho-carga strong { color: #17365c; }
+  .espelho-cargas { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .espelho-carga { min-width: 8rem; padding: .35rem .75rem; border: 1px solid #dbe3ee; border-radius: .4rem; background: #f4f7fb; }
+  .espelho-carga strong { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .espelho-pendente { color: #6c5413; }
+  .espelho-trabalhado-positivo { color: #146c43; }
+  .espelho-trabalhado-negativo { color: #b02a37; }
+  .espelho-totalizador { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; }
+  .espelho-total { padding: .5rem .75rem; border: 1px solid #dbe3ee; border-radius: .4rem; background: #f4f7fb; }
+  .espelho-total strong { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .espelho-total-positivo { background: #edf7f0; border-color: #b9ddc8; }
+  .espelho-total-negativo { background: #fff0f0; border-color: #edc6c9; }
+  .espelho-total-especial { background: #fff4db; border-color: #ead399; color: #754300; }
+  .espelho-total-geral { background: #17365c; border-color: #17365c; color: #fff; }
+  .espelho-assinaturas { display: none; }
+  #espelho-ponto table { table-layout: fixed; min-width: 540px; }
+  #espelho-ponto .espelho-fim-semana > * { --bs-table-bg: #f0f2f5; background-color: #f0f2f5; }
+  #espelho-ponto .espelho-feriado > * { --bs-table-bg: #ffe2ad; background-color: #ffe2ad; }
+  .espelho-feriado-nome { color: #754300; }
+  .espelho-batidas-extras { display: inline-flex; flex-wrap: wrap; gap: .2rem .35rem; align-items: baseline; }
+  .espelho-batida-extra { padding: 0 .3rem; border-left: 1px solid #dbe3ee; white-space: nowrap; }
+  @media print {
+    @page { size: A4 {% if periodo == 'personalizado' %}landscape{% else %}portrait{% endif %}; margin: 10mm; }
+    body { min-width: 0 !important; background: white !important; }
+    #header, #sidebar, #footer, .back-to-top, .espelho-acoes { display: none !important; }
+    #main { margin: 0 !important; padding: 0 !important; }
+    #main > .section > .row { display: block; margin: 0; }
+    #espelho-ponto { width: 100%; padding: 0; }
+    #espelho-ponto .table-responsive { overflow: visible; }
+    #espelho-ponto table { font-size: 10pt; min-width: 0; }
+    #espelho-ponto thead { display: table-header-group; }
+    #espelho-ponto tfoot { display: table-row-group; }
+    #espelho-ponto tr { break-inside: avoid; }
+    #espelho-ponto h2 { break-after: avoid; }
+    .espelho-cabecalho { break-inside: avoid; break-after: avoid; }
+    .espelho-identificacao, .espelho-resumo { gap: 1.5mm 5mm; padding: 1.5mm 3mm; }
+    .espelho-carga { min-width: 25mm; padding: .5mm 2mm; }
+    .espelho-carga strong { font-size: 11pt; }
+    .espelho-mensal .espelho-pessoa { margin: 0 !important; }
+    .espelho-mensal .espelho-pessoa + .espelho-pessoa { break-before: page; }
+    #espelho-ponto.espelho-mensal table { font-size: 8.5pt; line-height: 1.2; margin: 0; table-layout: fixed; }
+    .espelho-mensal th, .espelho-mensal td { padding: 0.8mm 1mm !important; }
+    .espelho-mensal th:first-child { width: 17mm; }
+    .espelho-mensal th:last-child { width: 32mm; }
+    .espelho-fim-semana, .espelho-feriado { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .espelho-trabalhado-positivo, .espelho-trabalhado-negativo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .espelho-totalizador { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5mm; }
+    .espelho-total { padding: 1mm 2mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .espelho-total strong { font-size: 10pt; }
+    .espelho-assinaturas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12mm; margin: 0 8mm; padding-top: 16mm; break-inside: avoid; }
+    .espelho-assinatura { border-top: 1px solid #364152; padding-top: 1mm; text-align: center; font-size: 8pt; }
+    .espelho-mensal .espelho-dia-semana, .espelho-mensal .espelho-feriado-nome { display: none !important; }
+    .espelho-mensal .espelho-batidas-extras { gap: 0 1mm; }
+    .espelho-mensal .espelho-batida-extra { padding: 0 1mm; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<article class="col-12{% if periodo != 'personalizado' %} espelho-mensal{% endif %}" id="espelho-ponto">
+  <div class="espelho-acoes mb-3">
+    <a class="btn btn-outline-secondary" href="{% url 'EspelhoPontoReportView' %}?{{ filtros }}">
+      <i class="bi bi-arrow-left me-1"></i> Alterar filtros
+    </a>
+  </div>
+
+  <h1 class="h3 mb-3{% if espelho %} d-print-none{% endif %}">Espelho de Ponto</h1>
+
+  {% for pessoa, dias, resumo in espelho %}
+  <section class="mb-4 espelho-pessoa">
+    {% with jornada=pessoa.jornada %}
+    <header class="espelho-cabecalho mb-2">
+      <div class="espelho-identificacao">
+        <div>
+          <p class="d-none d-print-block small fw-semibold mb-1">Espelho de Ponto</p>
+          <h2 class="h5 mb-1">{{ pessoa.nome }} <span class="text-muted fw-normal">· #{{ pessoa.codigo }}</span></h2>
+          <p class="small text-muted mb-0">{{ empresa.razao_social }}{% if empresa.cpf_cnpj %} · {{ empresa.cpf_cnpj }}{% endif %}</p>
+        </div>
+        <div class="small">
+          <p class="fw-semibold mb-1">{{ inicio|date:"d/m/Y" }} a {{ fim|date:"d/m/Y" }}</p>
+          <p class="text-muted mb-0">{% if terminal %}{{ terminal.nome }}{% else %}Todos os terminais{% endif %}</p>
+        </div>
+      </div>
+      <div class="espelho-resumo">
+        {% if jornada %}
+        <div>
+          <p class="fw-semibold mb-1">{{ jornada.nome }}</p>
+          <p class="small text-muted mb-0">
+            {{ jornada.entrada|time:"H:i" }}–{{ jornada.saida|time:"H:i" }}{% if jornada.saida_almoco %} · Almoço {{ jornada.saida_almoco|time:"H:i" }}–{{ jornada.retorno_almoco|time:"H:i" }}{% endif %}
+          </p>
+        </div>
+        <div class="espelho-cargas">
+          <div class="espelho-carga"><span class="small">Carga diária</span><strong>{{ resumo.carga_diaria }}</strong></div>
+          <div class="espelho-carga"><span class="small">Carga semanal · 5 dias</span><strong>{{ resumo.carga_semanal }}</strong></div>
+        </div>
+        {% else %}
+        <p class="small mb-0">Sem jornada vinculada ao colaborador.</p>
+        {% endif %}
+      </div>
+    </header>
+    {% endwith %}
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Data</th><th scope="col">Entrada</th><th scope="col">Saída</th>
+            <th scope="col">Entrada</th><th scope="col">Saída</th>
+            <th scope="col">Trabalhado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for linha in dias %}
+          <tr{% if linha.feriado %} class="espelho-feriado"{% elif linha.fim_de_semana %} class="espelho-fim-semana"{% endif %}>
+            <th scope="row">
+              {{ linha.data|date:"d/m/Y" }}
+              {% if linha.feriado %}<span class="d-block small espelho-feriado-nome">{{ linha.feriado }}</span>
+              {% else %}<span class="d-block small fw-normal text-muted espelho-dia-semana">{{ linha.data|date:"l" }}</span>{% endif %}
+            </th>
+            {% for batida in linha.horarios %}
+            <td>
+              {% if batida %}{{ batida|date:"H:i" }}{% elif linha.situacao != 'futuro' %}—{% endif %}
+              {% if forloop.last and linha.pares_extras %}
+              <span class="espelho-batidas-extras">
+                {% for entrada_extra, saida_extra in linha.pares_extras %}
+                <span class="espelho-batida-extra" aria-label="Entrada {{ entrada_extra|date:'H:i' }}, saída {% if saida_extra %}{{ saida_extra|date:'H:i' }}{% else %}pendente{% endif %}">{{ entrada_extra|date:"H:i" }}–{% if saida_extra %}{{ saida_extra|date:"H:i" }}{% else %}—{% endif %}</span>
+                {% endfor %}
+              </span>
+              {% endif %}
+            </td>
+            {% endfor %}
+            <td>
+              {% if linha.situacao == 'pendente' %}
+                {% if linha.ausencia and not linha.tem_batidas %}
+                <span class="espelho-pendente">Ausência justificada</span>
+                {% elif periodo != 'personalizado' and linha.tem_batidas and pessoa.jornada %}
+                <span class="espelho-pendente d-print-none">{{ linha.saldo }}</span>
+                <span class="espelho-pendente d-none d-print-inline">Conferir</span>
+                {% else %}
+                <span class="espelho-pendente">{{ linha.saldo }}</span>
+                {% endif %}
+              {% elif linha.trabalhado %}
+                <strong class="espelho-trabalhado-{{ linha.situacao }}">{% if linha.situacao == 'negativo' %}-{% else %}+{% endif %}{{ linha.trabalhado }}</strong>
+              {% endif %}
+              {% if linha.ausencia and linha.situacao != 'pendente' or linha.ausencia and linha.tem_batidas %}
+              <span class="d-block small espelho-pendente">Ausência justificada</span>
+              {% endif %}
+              {% for instante, rotulo in linha.intervencoes %}
+              <span class="d-block small">{{ instante|date:"H:i" }} · {{ rotulo }}</span>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6">
+              <div class="espelho-totalizador">
+                <div class="espelho-total espelho-total-positivo espelho-trabalhado-positivo">
+                  <span class="small">Horas excedentes</span><strong>{{ resumo.positivos }}</strong>
+                </div>
+                <div class="espelho-total espelho-total-negativo espelho-trabalhado-negativo">
+                  <span class="small">Horas faltantes</span><strong>{{ resumo.negativos }}</strong>
+                </div>
+                <div class="espelho-total espelho-total-especial">
+                  <span class="small">Sábados, domingos e feriados</span><strong>{{ resumo.dias_especiais }}</strong>
+                </div>
+                <div class="espelho-total espelho-total-geral">
+                  <span class="small">Total de horas trabalhadas</span><strong>{{ resumo.trabalhado }}</strong>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="espelho-assinaturas">
+      <div class="espelho-assinatura"><strong>{{ empresa.razao_social }}</strong><br>Assinatura da empresa</div>
+      <div class="espelho-assinatura"><strong>{{ pessoa.nome }}</strong><br>Assinatura do colaborador</div>
+    </div>
+  </section>
+  {% empty %}
+  <p>Nenhum colaborador encontrado com esses filtros.</p>
+  {% endfor %}
+</article>
+
+<button type="button" onclick="window.print()" class="float espelho-acoes" title="Imprimir espelho" aria-label="Imprimir espelho">
+  <i class="bi bi-printer" aria-hidden="true"></i>
+</button>
+{% endblock %}

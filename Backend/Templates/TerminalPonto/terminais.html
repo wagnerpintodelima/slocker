@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Terminal Ponto - Terminais{% endblock %}
+{% block body %}
+<div class="pagetitle">
+  <h1>Terminais</h1>
+  <nav><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'indexView' %}">Home</a></li>
+    <li class="breadcrumb-item">Terminal Ponto</li>
+    <li class="breadcrumb-item active">Terminal</li>
+  </ol></nav>
+</div>
+<section class="section">
+  <div class="card"><div class="card-body pt-3">
+    <div class="d-flex justify-content-end mb-3">
+      <a class="btn btn-primary" href="{% url 'TerminalPontoNewView' %}">
+        <i class="bi bi-plus-circle me-1"></i> Novo terminal
+      </a>
+    </div>
+    {% if data %}
+    <div class="table-responsive"><table class="table datatable align-middle">
+      <thead><tr><th>Nome</th><th>Empresa</th><th>UUID</th><th>Último contato</th><th>Última sincronização</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody>
+      {% for terminal in data %}
+      <tr>
+        <td class="fw-semibold">{{ terminal.nome }}</td>
+        <td>{{ terminal.client.razao_social }}</td>
+        <td><code>{{ terminal.uuid|default:"—" }}</code></td>
+        <td>{{ terminal.last_contact_at|date:"d/m/Y H:i"|default:"—" }}</td>
+        <td>{{ terminal.last_sinc_at|date:"d/m/Y H:i"|default:"—" }}</td>
+        <td>{% if terminal.status %}<span class="badge bg-success">Ativo</span>{% else %}<span class="badge bg-secondary">Inativo</span>{% endif %}</td>
+        <td>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">Opções</button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'TerminalPontoEditView' terminal.pk %}">Editar</a></li>
+              <li><form action="{% url 'TerminalPontoDeleteAction' terminal.pk %}" method="post" onsubmit="return confirm('Excluir este terminal?')">
+                {% csrf_token %}<button class="dropdown-item text-danger" type="submit">Excluir</button>
+              </form></li>
+            </ul>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="text-muted mb-0">Nenhum terminal cadastrado.</p>
+    {% endif %}
+  </div></div>
+</section>
+{% endblock %}

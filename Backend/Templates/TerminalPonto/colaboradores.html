@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Terminal Ponto - Colaboradores{% endblock %}
+{% block body %}
+<div class="pagetitle">
+  <h1>Colaboradores</h1>
+  <nav><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'indexView' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'TerminalPontoColaboradorIndexView' %}">Empresas</a></li>
+    <li class="breadcrumb-item active">{{ empresa.razao_social }}</li>
+  </ol></nav>
+</div>
+<section class="section">
+  <div class="card"><div class="card-body pt-3">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">{{ empresa.razao_social }}</h2>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'TerminalPontoColaboradorIndexView' %}">Trocar empresa</a>
+        {% if tem_terminais %}
+        <a class="btn btn-primary" href="{% url 'TerminalPontoColaboradorNewView' %}?client={{ empresa.pk }}">
+          <i class="bi bi-plus-circle me-1"></i> Novo colaborador
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% if data %}
+    <div class="table-responsive"><table class="table datatable align-middle">
+      <thead><tr><th>Foto</th><th>Matrícula</th><th>Nome</th><th>E-mail</th><th>Terminais</th><th>Jornada</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody>
+      {% for item in data %}
+      <tr>
+        <td>{% if item.foto %}
+          <img class="rounded-circle object-fit-cover" width="40" height="40" loading="lazy" alt="" src="{% url 'TerminalPontoColaboradorFotoView' item.pk %}?client={{ empresa.pk }}">
+          {% else %}<i class="bi bi-person-circle fs-4 text-secondary" aria-hidden="true"></i>{% endif %}
+        </td>
+        <td><code>{{ item.codigo }}</code></td>
+        <td class="fw-semibold">{{ item.nome }}</td>
+        <td>{{ item.email|default:"—" }}</td>
+        <td>{% for terminal in item.terminais.all %}{{ terminal.nome }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+        <td>{{ item.jornada.nome|default:"—" }}</td>
+        <td>{% if item.status %}<span class="badge bg-success">Ativo</span>{% else %}<span class="badge bg-secondary">Inativo</span>{% endif %}</td>
+        <td>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">Opções</button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'TerminalPontoColaboradorEditView' item.pk %}?client={{ empresa.pk }}">Editar</a></li>
+              <li><form action="{% url 'TerminalPontoColaboradorDeleteAction' item.pk %}?client={{ empresa.pk }}" method="post" onsubmit="return confirm('Excluir este colaborador?')">
+                {% csrf_token %}<button class="dropdown-item text-danger" type="submit">Excluir</button>
+              </form></li>
+            </ul>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% elif not tem_terminais %}
+    <p class="mb-0">Cadastre um <a href="{% url 'TerminalPontoNewView' %}">terminal</a> para esta empresa antes de adicionar colaboradores.</p>
+    {% else %}
+    <p class="text-muted mb-0">Nenhum colaborador cadastrado nesta empresa.</p>
+    {% endif %}
+  </div></div>
+</section>
+{% endblock %}

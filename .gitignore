@@ -46,3 +46,4 @@ Backend/logs/django.log
 .vscode/launch.json
 
 /Backend/slock/settings_private.py
+/Backend/backend/upload/terminal/ponto/

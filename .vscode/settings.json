@@ -1,0 +1,9 @@
+{
+    "editor.unicodeHighlight.allowedCharacters": {
+        "\u00e1": true,
+        "\u00e3": true,
+        "\u00e7": true,
+        "\u00ed": true,
+        "\u00f3": true
+    }
+}

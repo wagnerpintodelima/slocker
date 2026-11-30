@@ -1,6 +1,7 @@
 from django.urls import path, include
 
 urlpatterns = [
+    path('terminal/ponto/', include('backend.Routes.TerminalPonto.urls')),
     path('automation/', include('backend.Routes.Automation.urls')),
     path('login/', include('backend.Routes.Login.urls')),
     path('dashboard/', include('backend.Routes.Dashboard.urls')),

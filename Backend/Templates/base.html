@@ -340,11 +340,12 @@
             </li>
             {% endif %}
 
+            {% with rota=request.resolver_match.url_name %}
             <li class="nav-item">
-                <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+                <a class="nav-link {% if not rota or 'TerminalPonto' not in rota %}collapsed{% endif %}" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-journal-text"></i><span>Cadastro</span><i class="bi bi-chevron-down ms-auto"></i>
                 </a>
-                <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+                <ul id="forms-nav" class="nav-content collapse {% if rota and 'TerminalPonto' in rota %}show{% endif %}" data-bs-parent="#sidebar-nav">
 
                     {% if request.user.is_superuser %}
                     <li>
@@ -418,8 +419,22 @@
                         </a>
                     </li>
                     -->
+                    <li>
+                        <a href="#terminal-ponto-nav" data-bs-toggle="collapse" aria-controls="terminal-ponto-nav" aria-expanded="{% if rota and 'TerminalPonto' in rota %}true{% else %}false{% endif %}">
+                            <i class="bi bi-circle"></i><span>Terminal Ponto</span><i class="bi bi-chevron-down ms-auto"></i>
+                        </a>
+                        <ul id="terminal-ponto-nav" class="nav-content collapse ps-3 {% if rota and 'TerminalPonto' in rota %}show{% endif %}">
+                            <li><a href="{% url 'TerminalPontoIndexView' %}"><i class="bi bi-clock-history"></i><span>Terminal</span></a></li>
+                            <li><a href="{% url 'TerminalPontoColaboradorIndexView' %}"><i class="bi bi-people"></i><span>Colaboradores</span></a></li>
+                            <li><a href="{% url 'TerminalPontoJornadaIndexView' %}"><i class="bi bi-calendar-week"></i><span>Jornadas</span></a></li>
+                            {% if request.user.is_staff %}
+                            <li><a href="{% url 'TerminalPontoAjusteView' %}"><i class="bi bi-pencil-square"></i><span>Ajustes de Ponto</span></a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
                 </ul>
             </li><!-- End Forms Nav -->
+            {% endwith %}
 
             <li class="nav-item">
                 
@@ -444,10 +459,15 @@
             </li><!-- End Forms Nav -->
 
             <li class="nav-item">
-                <a class="nav-link collapsed" data-bs-target="#forms-nav-reports" data-bs-toggle="collapse" href="#">
+                <a class="nav-link {% if request.resolver_match.url_name != 'EspelhoPontoReportView' %}collapsed{% endif %}" data-bs-target="#forms-nav-reports" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-file-earmark-bar-graph"></i><span>Relatórios</span><i class="bi bi-chevron-down ms-auto"></i>
                 </a>
-                <ul id="forms-nav-reports" class="nav-content collapse " data-bs-parent="#sidebar-nav">                    
+                <ul id="forms-nav-reports" class="nav-content collapse{% if request.resolver_match.url_name == 'EspelhoPontoReportView' %} show{% endif %}" data-bs-parent="#sidebar-nav">
+                    <li>
+                        <a href="{% url 'EspelhoPontoReportView' %}">
+                            <i class="bi bi-circle"></i><span>Espelho de Ponto</span>
+                        </a>
+                    </li>
                     <li>
                         <a href="{% url 'ItemReservaReportView' %}">
                             <i class="bi bi-circle"></i><span>Automações com Técnicos</span>

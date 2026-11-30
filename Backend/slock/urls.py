@@ -26,6 +26,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('backend.urlsAPI')),
     path('gestao/', include('backend.urls')),
+    path('terminal/ponto/', include('backend.urlsTerminalPontoAPI')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns += staticfiles_urlpatterns()

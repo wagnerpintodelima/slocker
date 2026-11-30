@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Terminal Ponto - {{ titulo }}{% endblock %}
+{% block body %}
+<div class="pagetitle">
+  <h1>{{ titulo }}</h1>
+  <nav><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'indexView' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ voltar_url }}">{% if empresa %}{{ empresa.razao_social }}{% else %}{{ voltar_rotulo|default:"Terminais" }}{% endif %}</a></li>
+    <li class="breadcrumb-item active">{{ titulo }}</li>
+  </ol></nav>
+</div>
+<section class="section">
+  <div class="row"><div class="col-12"><div class="card"><div class="card-body pt-3">
+    {% if empresa and item.foto %}
+    <img class="rounded-circle object-fit-cover mb-3" width="64" height="64" alt="Foto atual" src="{% url 'TerminalPontoColaboradorFotoView' item.pk %}?client={{ empresa.pk }}">
+    {% elif item.uuid %}
+    <p class="small text-muted">UUID <code>{{ item.uuid }}</code></p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for erro in form.non_field_errors %}<div class="alert alert-danger">{{ erro }}</div>{% endfor %}
+      {% for campo in form %}
+      <div class="mb-3{% if campo.name == 'status' %} form-check{% endif %}">
+        {% if campo.name == 'status' %}
+        {{ campo }} <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {% else %}
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% endif %}
+        {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+        {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Salvar</button>
+      <a class="btn btn-outline-secondary" href="{{ voltar_url }}">Cancelar</a>
+    </form>
+  </div></div></div></div>
+</section>
+{% endblock %}

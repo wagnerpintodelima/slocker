@@ -153,6 +153,159 @@ class Client(models.Model):
         db_table = 'client'
 
 
+class TerminalPonto(models.Model):
+    id = models.AutoField(primary_key=True)
+    client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')
+    nome = models.CharField(max_length=50)
+    uuid = models.TextField(blank=True, null=True)
+    status = models.BooleanField(default=True, blank=True, null=True)
+    last_sinc_at = models.DateTimeField(blank=True, null=True)
+    last_contact_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(blank=True, null=True, auto_now_add=True)
+    created_by = models.IntegerField(blank=True, null=True)
+    updated_at = models.DateTimeField(blank=True, null=True, auto_now=True)
+    updated_by = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto'
+
+
+class TerminalPontoColaborador(models.Model):
+    id = models.AutoField(primary_key=True)
+    client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')
+    terminais = models.ManyToManyField(TerminalPonto, through='TerminalPontoColaboradorTerminal', related_name='colaboradores')
+    jornada = models.ForeignKey(
+        'TerminalPontoJornada', models.DO_NOTHING, db_column='jornada', blank=True, null=True,
+    )
+    codigo = models.TextField()
+    nome = models.CharField(max_length=100)
+    email = models.EmailField(max_length=254, blank=True, null=True)
+    foto = models.TextField(blank=True, null=True)
+    status = models.BooleanField(default=True)
+    created_at = models.DateTimeField(blank=True, null=True, auto_now_add=True)
+    created_by = models.IntegerField(blank=True, null=True)
+    updated_at = models.DateTimeField(blank=True, null=True, auto_now=True)
+    updated_by = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_colaborador'
+        unique_together = (('client', 'codigo'),)
+
+
+class TerminalPontoColaboradorTerminal(models.Model):
+    id = models.AutoField(primary_key=True)
+    colaborador = models.ForeignKey(TerminalPontoColaborador, models.DO_NOTHING, db_column='colaborador')
+    terminal = models.ForeignKey(TerminalPonto, models.DO_NOTHING, db_column='terminal')
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_colaborador_terminal'
+        unique_together = (('colaborador', 'terminal'),)
+
+
+class TerminalPontoMarcacao(models.Model):
+    id = models.AutoField(primary_key=True)
+    uuid = models.UUIDField(unique=True)
+    terminal = models.ForeignKey(TerminalPonto, models.DO_NOTHING, db_column='terminal')
+    colaborador = models.ForeignKey(
+        'TerminalPontoColaborador', models.DO_NOTHING, db_column='colaborador', db_index=False
+    )
+    marcado_em = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    foto = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_marcacao'
+        indexes = [
+            models.Index(fields=['colaborador', 'marcado_em'], name='tp_marcacao_colab_hora_idx'),
+        ]
+
+
+class TerminalPontoMarcacaoTratada(models.Model):
+    id = models.AutoField(primary_key=True)
+    colaborador = models.ForeignKey(TerminalPontoColaborador, models.DO_NOTHING, db_column='colaborador')
+    terminal = models.ForeignKey(TerminalPonto, models.DO_NOTHING, db_column='terminal', null=True)
+    original = models.OneToOneField(
+        TerminalPontoMarcacao, models.DO_NOTHING, db_column='original', null=True,
+    )
+    marcado_em = models.DateTimeField()
+    considerada = models.BooleanField(default=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_marcacao_tratada'
+
+
+class TerminalPontoAjuste(models.Model):
+    INCLUIR = 'incluir'
+    DESCONSIDERAR = 'desconsiderar'
+    RESTABELECER = 'restabelecer'
+    CORRIGIR = 'corrigir'
+    CONFIRMAR = 'confirmar'
+    AUSENCIA = 'ausencia'
+    REVOGAR_AUSENCIA = 'revogar_ausencia'
+    ACOES = (
+        (INCLUIR, 'Inclusão manual'), (DESCONSIDERAR, 'Desconsideração'),
+        (RESTABELECER, 'Restabelecimento'), (CORRIGIR, 'Correção'), (CONFIRMAR, 'Confirmar batida'),
+        (AUSENCIA, 'Ausência justificada'), (REVOGAR_AUSENCIA, 'Revogação de ausência'),
+    )
+
+    id = models.AutoField(primary_key=True)
+    colaborador = models.ForeignKey(TerminalPontoColaborador, models.DO_NOTHING, db_column='colaborador')
+    marcacao = models.ForeignKey(TerminalPontoMarcacaoTratada, models.DO_NOTHING, db_column='marcacao', null=True)
+    substituta = models.ForeignKey(
+        TerminalPontoMarcacaoTratada, models.DO_NOTHING, db_column='substituta', null=True, related_name='+',
+    )
+    revoga = models.OneToOneField('self', models.DO_NOTHING, db_column='revoga', null=True, related_name='revogacao')
+    acao = models.CharField(max_length=20, choices=ACOES)
+    justificativa = models.TextField()
+    inicio_ausencia = models.DateField(null=True)
+    fim_ausencia = models.DateField(null=True)
+    criado_por = models.ForeignKey(User, models.DO_NOTHING, db_column='criado_por')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_ajuste'
+
+
+class TerminalPontoJornada(models.Model):
+    id = models.AutoField(primary_key=True)
+    client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')
+    nome = models.CharField(max_length=80)
+    entrada = models.TimeField()
+    saida_almoco = models.TimeField(blank=True, null=True)
+    retorno_almoco = models.TimeField(blank=True, null=True)
+    saida = models.TimeField()
+    status = models.BooleanField(default=True)
+
+    @property
+    def minutos_previstos(self):
+        minutos = (self.saida.hour - self.entrada.hour) * 60 + self.saida.minute - self.entrada.minute
+        if self.saida_almoco is not None and self.retorno_almoco is not None:
+            minutos -= (self.retorno_almoco.hour - self.saida_almoco.hour) * 60
+            minutos -= self.retorno_almoco.minute - self.saida_almoco.minute
+        return minutos
+
+    @property
+    def carga_horaria(self):
+        horas, minutos = divmod(self.minutos_previstos, 60)
+        return f'{horas:02d}:{minutos:02d}'
+
+    @property
+    def carga_semanal_cinco_dias(self):
+        horas, minutos = divmod(self.minutos_previstos * 5, 60)
+        return f'{horas:02d}:{minutos:02d}'
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_jornada'
+        unique_together = (('client', 'nome'),)
+
+
 class UserAppAddress(models.Model):
     title = models.CharField(max_length=20)
     cep = models.CharField(max_length=15)
