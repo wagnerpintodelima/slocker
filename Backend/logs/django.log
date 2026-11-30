@@ -788,3 +788,7 @@ LINE 1: ...dor" LEFT OUTER JOIN "terminal_ponto_jornada" ON ("terminal_...
 2026-11-30 11:34:07,710 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56631
 2026-11-30 11:34:12,669 [INFO] django.server:161 - "GET /gestao/terminal/ponto/relatorios/espelho/?client=14&terminal=&colaborador=1&periodo=mes_atual&gerar=1 HTTP/1.1" 200 56631
 2026-11-30 11:35:40,678 [INFO] django.server:161 - "POST /terminal/ponto/api/new HTTP/1.1" 200 237
+2026-11-30 11:37:01,835 [INFO] django.server:161 - "GET /gestao/automation/ HTTP/1.1" 200 26992
+2026-11-30 11:37:01,965 [INFO] django.server:161 - "GET /static/backend/js/Automation/index.js HTTP/1.1" 200 1766
+2026-11-30 11:38:38,523 [INFO] django.server:161 - "GET /gestao/automation/atron/4 HTTP/1.1" 200 511708
+2026-11-30 11:38:38,569 [INFO] django.server:161 - "GET /static/backend/js/Automation/Atron/index.js HTTP/1.1" 200 1924
