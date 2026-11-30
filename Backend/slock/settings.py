@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-or90-4b_^h0w4j)%nld(2npov#-6y9+sm&t_)6f23!4!pmu6ly
 SECRET_KEY_SMX = 'smainex-solucoesor90-4b_^h0w4j)%nld(2npov#-6y9+sm&t_)6f23!4!pmu6ly' # Os GPS antigos usam essa aqui, eventualmente vai ter que subir ela temporariamente
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['slock.com.br', 'www.slock.com.br', 'localhost', '127.0.0.1', '192.168.1.120']
 

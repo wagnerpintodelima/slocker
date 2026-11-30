@@ -240,7 +240,10 @@ def salvar_foto(caminho, foto):
             except FileExistsError:
                 return destino.read_bytes() == foto
         finally:
-            temporario.unlink(missing_ok=True)
+            try:
+                temporario.unlink()
+            except FileNotFoundError:
+                pass
     return True
 
 
