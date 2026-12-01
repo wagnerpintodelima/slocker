@@ -37,7 +37,7 @@
         </form>
         {% if proximo_url %}<a class="btn btn-outline-secondary" href="{{ proximo_url }}">Próximo mês</a>{% endif %}
       </div>
-      <h2 class="h6 text-capitalize">{{ mes|date:"F 'de' Y" }}</h2>
+      <h2 class="h6 text-capitalize">{{ mes|date:"F" }} de {{ mes|date:"Y" }}</h2>
       <div class="table-responsive">
         <table class="table table-bordered calendario-ponto mb-0">
           <thead><tr>
