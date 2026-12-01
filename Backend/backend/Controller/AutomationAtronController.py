@@ -13,11 +13,16 @@ from backend.models import AtronDevice, AtronDeviceRegister, ClienteAuten, Autom
 from backend.Controller.MQTTController import mqttSendDataToDevice, remover_acentos
 from django.core import serializers
 from django.db import transaction
+from django.db.models.functions import Coalesce
 from backend.Controller.BaseController import doLog
 
 @login_required
 def indexView(request, automation_type):
-    data = AtronDevice.objects.filter(status=True).order_by('-id')
+    data = AtronDevice.objects.filter(status=True).select_related(
+        'atron_device_register', 'automation__cliente_auten',
+    ).order_by(
+        Coalesce('updated_at', 'created_at').desc(nulls_last=True), '-created_at', '-id',
+    )
 
     context = {
         'data': data,

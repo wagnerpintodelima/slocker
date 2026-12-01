@@ -60,6 +60,6 @@ var vueIndex = new Vue({
 
 $(function(){
   new DataTable('#datatable', {
-    order: [[0, 'desc']] // Ordena a coluna 0 (primeira coluna) em ordem decrescente
+    order: [] // Mantém a ordem inicial do Django pela atividade mais recente.
   });
 })

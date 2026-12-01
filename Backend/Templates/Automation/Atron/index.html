@@ -30,6 +30,7 @@
             <th scope="col">Versão</th>
             <th scope="col">Cliente</th>
             <th scope="col">Atualizado em</th>
+            <th scope="col">Criado em</th>
             <th scope="col">Status</th>
             <th scope="col">Ações</th>
           </tr>
@@ -41,13 +42,8 @@
             <td>{{ item.atron_device_register.device_number }}</td>
             <td>{{ item.atron_device_register.version_current | default:"Ainda não informada" }}</td>
             <td>{{ item.automation.cliente_auten.nome | title | default:"ESTOQUE" }}</td>
-            <td>
-              {% if item.updated_at %}
-              {{ item.updated_at }}
-              {% else %}
-              {{ item.created_at }}
-              {% endif %}              
-            </td>
+            <td data-order="{{ item.updated_at|date:'U' }}">{{ item.updated_at|default:"—" }}</td>
+            <td data-order="{{ item.created_at|date:'U' }}">{{ item.created_at|default:"—" }}</td>
             <td>
               {% if item.status %}
               <i class="bi bi-hand-thumbs-up-fill"></i>
@@ -86,8 +82,8 @@
                 </ul>
               </div>
             </td>
-            {% endfor %}
           </tr>
+          {% endfor %}
           </tbody>
         </table>
         {% else %}
