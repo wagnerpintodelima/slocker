@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar {% if arquivar %}arquivamento{% else %}exclusão{% endif %}{% endblock %}
+{% block body %}
+<div class="col-12">
+  <div class="pagetitle"><h1>{% if arquivar %}Arquivar colaborador{% else %}Excluir colaborador{% endif %}</h1></div>
+  <div class="card">
+    <div class="card-body pt-3">
+      <p><strong>{{ colaborador.nome }}</strong> · Matrícula {{ colaborador.codigo }}</p>
+      {% if arquivar %}
+      <p>Este colaborador tem histórico de ponto. Ao confirmar, o cadastro sai da lista, a matrícula fica inativa e os vínculos com os terminais são removidos. O histórico permanece disponível para consulta.</p>
+      {% else %}
+      <p class="text-danger">Ao confirmar, o cadastro e os vínculos com os terminais serão excluídos definitivamente. Esta ação não pode ser desfeita.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit" name="confirmar" value="{{ acao }}">{% if arquivar %}Confirmar arquivamento{% else %}Excluir definitivamente{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{{ voltar_url }}">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -14,7 +14,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from backend.models import Client, TerminalPonto, TerminalPontoColaborador, TerminalPontoJornada, TerminalPontoMarcacao
+from backend.models import (
+    Client, TerminalPonto, TerminalPontoAjuste, TerminalPontoColaborador, TerminalPontoJornada,
+    TerminalPontoMarcacao, TerminalPontoMarcacaoTratada,
+)
 from backend.terminal_ponto_espelho import montar_espelho
 from backend.terminal_ponto_forms import (
     TerminalPontoColaboradorForm, TerminalPontoEspelhoForm, TerminalPontoForm, TerminalPontoJornadaForm,
@@ -127,18 +130,40 @@ def colaboradorFormView(request, item_id=None):
 
 
 @login_required
-@require_POST
+@require_http_methods(['GET', 'POST'])
 def colaboradorDeleteAction(request, item_id):
     empresa = empresa_selecionada(request)
-    colaborador = get_object_or_404(colaboradores_empresa(empresa), pk=item_id)
+    voltar_url = empresa_url('TerminalPontoColaboradorIndexView', empresa)
     try:
-        colaborador.delete()
+        with transaction.atomic():
+            colaboradores = colaboradores_empresa(empresa)
+            if request.method == 'POST':
+                colaboradores = colaboradores.select_for_update()
+            colaborador = get_object_or_404(colaboradores, pk=item_id)
+            tem_historico = (
+                TerminalPontoMarcacao.objects.filter(colaborador=colaborador).exists()
+                or TerminalPontoMarcacaoTratada.objects.filter(colaborador=colaborador).exists()
+                or TerminalPontoAjuste.objects.filter(colaborador=colaborador).exists()
+            )
+            acao = 'arquivar' if tem_historico else 'excluir'
+            if request.method == 'GET' or request.POST.get('confirmar') != acao:
+                return render(request, 'TerminalPonto/confirmar_colaborador.html', {
+                    'colaborador': colaborador, 'arquivar': tem_historico, 'acao': acao, 'voltar_url': voltar_url,
+                })
+
+            colaborador.terminais.clear()
+            if tem_historico:
+                colaborador.status = False
+                colaborador.updated_by = request.user.pk
+                colaborador.save(update_fields=['status', 'updated_by', 'updated_at'])
+            else:
+                colaborador.delete()
+                transaction.on_commit(lambda: apagar_foto(colaborador.foto))
     except IntegrityError:
-        messages.error(request, 'O colaborador tem marcações vinculadas. Você pode desativá-lo.')
+        messages.error(request, 'O cadastro recebeu novos vínculos. Abra a confirmação novamente.')
     else:
-        apagar_foto(colaborador.foto)
-        messages.success(request, 'Colaborador excluído com sucesso.')
-    return redirect(empresa_url('TerminalPontoColaboradorIndexView', empresa))
+        messages.success(request, 'Colaborador arquivado.' if tem_historico else 'Colaborador excluído definitivamente.')
+    return redirect(voltar_url)
 
 
 @login_required
@@ -266,7 +291,7 @@ def empresa_selecionada(request):
 
 
 def colaboradores_empresa(empresa):
-    return TerminalPontoColaborador.objects.filter(client=empresa)
+    return TerminalPontoColaborador.objects.filter(client=empresa).exclude(status=False, terminais__isnull=True)
 
 
 def apagar_foto(caminho):

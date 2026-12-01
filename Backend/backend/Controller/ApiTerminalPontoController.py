@@ -289,10 +289,10 @@ def processar_marcacao(dados):
 
     caminho = PASTA_PONTO / pasta_empresa / "registros" / f"{id_marcacao}.jpg"
     try:
-        colaborador = TerminalPontoColaborador.objects.get(
-            client_id=terminal.client_id, codigo=dados["funcionario_codigo"].strip(),
-        )
         with transaction.atomic():
+            colaborador = TerminalPontoColaborador.objects.select_for_update().get(
+                client_id=terminal.client_id, codigo=dados["funcionario_codigo"].strip(),
+            )
             marcacao, criada = TerminalPontoMarcacao.objects.get_or_create(
                 uuid=id_marcacao,
                 defaults={

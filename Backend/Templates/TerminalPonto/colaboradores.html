@@ -43,9 +43,7 @@
             <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">Opções</button>
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="{% url 'TerminalPontoColaboradorEditView' item.pk %}?client={{ empresa.pk }}">Editar</a></li>
-              <li><form action="{% url 'TerminalPontoColaboradorDeleteAction' item.pk %}?client={{ empresa.pk }}" method="post" onsubmit="return confirm('Excluir este colaborador?')">
-                {% csrf_token %}<button class="dropdown-item text-danger" type="submit">Excluir</button>
-              </form></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'TerminalPontoColaboradorDeleteAction' item.pk %}?client={{ empresa.pk }}">Excluir</a></li>
             </ul>
           </div>
         </td>
