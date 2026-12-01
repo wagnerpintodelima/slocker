@@ -27,7 +27,7 @@ FERIADOS_NACIONAIS = {
 }
 
 
-def montar_espelho(empresa, terminal, colaborador, inicio, fim):
+def montar_espelho(empresa, terminal, colaboradores, inicio, fim):
     fuso = timezone.get_current_timezone()
     agora = datetime.now(fuso)
     fuso_banco = fuso if settings.USE_TZ else None
@@ -37,8 +37,8 @@ def montar_espelho(empresa, terminal, colaborador, inicio, fim):
     if terminal is not None and terminal.status is False:
         ate_agora |= Q(original__foto='[SIMULACAO SEM FOTO]')
     pessoas = TerminalPontoColaborador.objects.filter(client=empresa)
-    if colaborador:
-        pessoas = pessoas.filter(pk=colaborador.pk)
+    if colaboradores:
+        pessoas = pessoas.filter(pk__in=colaboradores)
     marcacoes = TerminalPontoMarcacaoTratada.objects.filter(ate_agora,
         colaborador__in=pessoas, marcado_em__range=(limite_inicio, limite_fim),
     )

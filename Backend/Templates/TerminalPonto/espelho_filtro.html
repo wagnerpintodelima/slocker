@@ -21,6 +21,7 @@
         <div class="col-md-6{% if campo.name == 'inicio' or campo.name == 'fim' %} espelho-data-personalizada{% endif %}">
           <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
           {{ campo }}
+          {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
           {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         {% endfor %}
@@ -42,12 +43,15 @@
   const periodoEspelho = document.getElementById('id_periodo');
 
   function atualizarColaboradoresEspelho() {
-    const selecionado = colaboradorEspelho.value;
+    const selecionados = new Set(Array.from(colaboradorEspelho.selectedOptions, opcao => opcao.value));
     const disponiveis = opcoesColaboradorEspelho.filter(
-      opcao => !terminalEspelho.value || !opcao.value || opcao.dataset.terminais.split(' ').includes(terminalEspelho.value)
+      opcao => !terminalEspelho.value || opcao.dataset.terminais.split(' ').includes(terminalEspelho.value)
     );
     colaboradorEspelho.replaceChildren(...disponiveis);
-    colaboradorEspelho.value = disponiveis.some(opcao => opcao.value === selecionado) ? selecionado : '';
+    disponiveis.forEach(opcao => { opcao.selected = selecionados.has(opcao.value); });
+    if (window.jQuery && jQuery.fn.select2) {
+      jQuery(colaboradorEspelho).trigger('change.select2');
+    }
   }
 
   function atualizarDatasEspelho() {
@@ -62,6 +66,13 @@
   terminalEspelho.addEventListener('change', atualizarColaboradoresEspelho);
   periodoEspelho.addEventListener('change', atualizarDatasEspelho);
   atualizarColaboradoresEspelho();
+  if (window.jQuery && jQuery.fn.select2) {
+    jQuery(colaboradorEspelho).select2({
+      placeholder: 'Todos os colaboradores',
+      width: '100%',
+      closeOnSelect: false
+    });
+  }
   atualizarDatasEspelho();
 </script>
 {% endblock %}

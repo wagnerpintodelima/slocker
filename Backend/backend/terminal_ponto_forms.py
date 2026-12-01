@@ -20,7 +20,7 @@ class CampoTerminal(forms.ModelChoiceField):
         return terminal.nome
 
 
-class SeletorColaboradorEspelho(forms.Select):
+class SeletorColaboradorEspelho(forms.SelectMultiple):
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
         opcao = super().create_option(name, value, label, selected, index, subindex, attrs)
         if hasattr(value, 'instance'):
@@ -28,7 +28,7 @@ class SeletorColaboradorEspelho(forms.Select):
         return opcao
 
 
-class CampoColaboradorEspelho(forms.ModelChoiceField):
+class CampoColaboradorEspelho(forms.ModelMultipleChoiceField):
     def label_from_instance(self, colaborador):
         return f'{colaborador.nome} · #{colaborador.codigo}'
 
@@ -40,7 +40,8 @@ class TerminalPontoEspelhoForm(forms.Form):
     )
     colaborador = CampoColaboradorEspelho(
         queryset=TerminalPontoColaborador.objects.none(), required=False,
-        empty_label='Todos os colaboradores', widget=SeletorColaboradorEspelho(attrs={'class': 'form-select'}),
+        label='Colaboradores', widget=SeletorColaboradorEspelho(attrs={'class': 'form-select'}),
+        help_text='Deixe vazio para incluir todos os colaboradores do filtro.',
     )
     periodo = forms.ChoiceField(
         label='Período', initial='mes_atual',
@@ -65,9 +66,11 @@ class TerminalPontoEspelhoForm(forms.Form):
 
     def clean(self):
         dados = super().clean()
-        terminal, colaborador = dados.get('terminal'), dados.get('colaborador')
-        if terminal and colaborador and not any(item.pk == terminal.pk for item in colaborador.terminais.all()):
-            self.add_error('colaborador', 'Selecione um colaborador vinculado a este terminal.')
+        terminal, colaboradores = dados.get('terminal'), dados.get('colaborador')
+        if terminal and colaboradores and any(
+            terminal not in pessoa.terminais.all() for pessoa in colaboradores
+        ):
+            self.add_error('colaborador', 'Selecione apenas colaboradores vinculados a este terminal.')
 
         periodo = dados.get('periodo')
         if periodo in ('mes_atual', 'mes_passado'):
