@@ -2,6 +2,7 @@ from django.urls import path
 
 from backend.Controller import TerminalPontoController as ponto
 from backend.Controller.TerminalPontoAjusteController import ajustePontoView
+from backend.Controller import TerminalPontoCalendarioController as calendario
 
 
 urlpatterns = [
@@ -20,4 +21,8 @@ urlpatterns = [
     path('jornadas/delete/<int:item_id>', ponto.jornadaDeleteAction, name='TerminalPontoJornadaDeleteAction'),
     path('relatorios/espelho/', ponto.espelhoPontoView, name='EspelhoPontoReportView'),
     path('ajustes/', ajustePontoView, name='TerminalPontoAjusteView'),
+    path('calendario/', calendario.calendarioIndexView, name='TerminalPontoCalendarioIndexView'),
+    path('calendario/new', calendario.calendarioFormView, name='TerminalPontoCalendarioNewView'),
+    path('calendario/edit/<int:item_id>', calendario.calendarioFormView, name='TerminalPontoCalendarioEditView'),
+    path('calendario/delete/<int:item_id>', calendario.calendarioDeleteAction, name='TerminalPontoCalendarioDeleteAction'),
 ]

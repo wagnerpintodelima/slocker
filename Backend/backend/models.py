@@ -306,6 +306,36 @@ class TerminalPontoJornada(models.Model):
         unique_together = (('client', 'nome'),)
 
 
+class TerminalPontoCalendario(models.Model):
+    FERIADO = 'feriado'
+    FOLGA = 'folga'
+    TRABALHO = 'trabalho'
+    FACULTATIVO = 'facultativo'
+    TIPOS = (
+        (FERIADO, 'Feriado local'),
+        (FOLGA, 'Folga da empresa'),
+        (TRABALHO, 'Dia de trabalho'),
+        (FACULTATIVO, 'Ponto facultativo'),
+    )
+
+    id = models.AutoField(primary_key=True)
+    client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')
+    data = models.DateField()
+    descricao = models.CharField(max_length=100)
+    tipo = models.CharField(max_length=20, choices=TIPOS)
+    jornada_prevista = models.BooleanField()
+    justificativa = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, models.DO_NOTHING, db_column='created_by', related_name='+')
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(User, models.DO_NOTHING, db_column='updated_by', related_name='+')
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_calendario'
+        unique_together = (('client', 'data'),)
+
+
 class UserAppAddress(models.Model):
     title = models.CharField(max_length=20)
     cep = models.CharField(max_length=15)

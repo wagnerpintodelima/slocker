@@ -427,6 +427,7 @@
                             <li><a href="{% url 'TerminalPontoIndexView' %}"><i class="bi bi-clock-history"></i><span>Terminal</span></a></li>
                             <li><a href="{% url 'TerminalPontoColaboradorIndexView' %}"><i class="bi bi-people"></i><span>Colaboradores</span></a></li>
                             <li><a href="{% url 'TerminalPontoJornadaIndexView' %}"><i class="bi bi-calendar-week"></i><span>Jornadas</span></a></li>
+                            <li><a href="{% url 'TerminalPontoCalendarioIndexView' %}"><i class="bi bi-calendar-date"></i><span>Calendário da empresa</span></a></li>
                             {% if request.user.is_staff %}
                             <li><a href="{% url 'TerminalPontoAjusteView' %}"><i class="bi bi-pencil-square"></i><span>Ajustes de Ponto</span></a></li>
                             {% endif %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Terminal Ponto - Calendário da empresa{% endblock %}
+{% block css %}
+<style>
+  .calendario-ponto { table-layout: fixed; min-width: 680px; }
+  .calendario-ponto th { color: #4b617d; font-size: .875rem; }
+  .calendario-ponto td { height: 6rem; padding: 0; }
+  .calendario-ponto a { display: block; min-height: 6rem; padding: .6rem; color: #17365c; overflow-wrap: anywhere; }
+  .calendario-ponto a:hover { box-shadow: inset 0 0 0 2px #234f8c; }
+  .calendario-ponto a:focus-visible { outline: 2px solid #234f8c; outline-offset: -2px; }
+  .calendario-ponto .fim-semana { background: #f4f6f9; }
+  .calendario-ponto .feriado { background: #fff0cc; }
+  .calendario-ponto .excecao { background: #e8f1ff; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="col-12">
+  <div class="pagetitle">
+    <h1>Calendário da empresa</h1>
+    <nav><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'TerminalPontoCalendarioIndexView' %}">Empresas</a></li>
+      <li class="breadcrumb-item active">{{ empresa.razao_social }}</li>
+    </ol></nav>
+  </div>
+  <section class="card">
+    <div class="card-body pt-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between mb-3">
+        <h2 class="h5 mb-0">{{ empresa.razao_social }}</h2>
+        <a class="btn btn-primary" href="{{ novo_url }}">Configurar data</a>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        {% if anterior_url %}<a class="btn btn-outline-secondary" href="{{ anterior_url }}">Mês anterior</a>{% endif %}
+        <form method="get" class="d-flex gap-2">
+          <input type="hidden" name="client" value="{{ empresa.pk }}">
+          <input type="month" name="mes" aria-label="Mês do calendário" value="{{ mes|date:'Y-m' }}" class="form-control" required>
+          <button type="submit" class="btn btn-outline-primary">Ir</button>
+        </form>
+        {% if proximo_url %}<a class="btn btn-outline-secondary" href="{{ proximo_url }}">Próximo mês</a>{% endif %}
+      </div>
+      <h2 class="h6 text-capitalize">{{ mes|date:"F 'de' Y" }}</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered calendario-ponto mb-0">
+          <thead><tr>
+            <th scope="col">Segunda</th><th scope="col">Terça</th><th scope="col">Quarta</th>
+            <th scope="col">Quinta</th><th scope="col">Sexta</th><th scope="col">Sábado</th><th scope="col">Domingo</th>
+          </tr></thead>
+          <tbody>
+          {% for semana in semanas %}
+          <tr>
+            {% for dia in semana %}
+              {% if dia %}
+              <td class="{% if dia.excecao %}excecao{% elif dia.feriado %}feriado{% elif dia.fim_semana %}fim-semana{% endif %}">
+                <a href="{{ dia.url }}" title="{{ dia.data|date:'d/m/Y' }}">
+                  <strong>{{ dia.data.day }}</strong>
+                  {% if dia.excecao %}
+                  <span class="small d-block fw-semibold">{{ dia.excecao.descricao }}</span>
+                  <span class="small d-block">{{ dia.excecao.get_tipo_display }}</span>
+                  <span class="small d-block">{% if dia.excecao.jornada_prevista %}Jornada prevista{% else %}Jornada dispensada{% endif %}</span>
+                  {% elif dia.feriado %}
+                  <span class="small d-block fw-semibold">{{ dia.feriado }}</span>
+                  <span class="small d-block">Feriado nacional</span>
+                  {% endif %}
+                </a>
+              </td>
+              {% else %}<td class="bg-light"></td>{% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

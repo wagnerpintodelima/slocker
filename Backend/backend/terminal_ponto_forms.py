@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
-from backend.models import TerminalPonto, TerminalPontoColaborador, TerminalPontoMarcacao
+from backend.models import TerminalPonto, TerminalPontoCalendario, TerminalPontoColaborador, TerminalPontoMarcacao
 from backend.models import TerminalPontoJornada
 
 
@@ -89,6 +89,50 @@ class TerminalPontoEspelhoForm(forms.Form):
 class CampoTerminais(forms.ModelMultipleChoiceField):
     def label_from_instance(self, terminal):
         return terminal.nome
+
+
+class TerminalPontoCalendarioForm(forms.ModelForm):
+    jornada_prevista = forms.TypedChoiceField(
+        label='Jornada neste dia',
+        choices=(('1', 'Prevista'), ('0', 'Dispensada')),
+        coerce=lambda valor: valor == '1',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    class Meta:
+        model = TerminalPontoCalendario
+        fields = ('data', 'descricao', 'tipo', 'jornada_prevista', 'justificativa')
+        labels = {'descricao': 'Descrição'}
+        widgets = {
+            'data': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+            'descricao': forms.TextInput(attrs={'class': 'form-control'}),
+            'tipo': forms.Select(attrs={'class': 'form-select'}),
+            'justificativa': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial['jornada_prevista'] = '1' if self.instance.jornada_prevista else '0'
+        else:
+            self.initial.setdefault('jornada_prevista', '0')
+
+    def clean_data(self):
+        data = self.cleaned_data['data']
+        existentes = TerminalPontoCalendario.objects.filter(client_id=self.instance.client_id, data=data)
+        if existentes.exclude(pk=self.instance.pk).exists():
+            raise ValidationError('Já existe uma configuração para esta data na empresa. Edite o dia pelo calendário.')
+        return data
+
+    def clean(self):
+        dados = super().clean()
+        tipo = dados.get('tipo')
+        prevista = dados.get('jornada_prevista')
+        if tipo == TerminalPontoCalendario.TRABALHO and prevista is False:
+            self.add_error('jornada_prevista', 'Selecione Prevista para um dia de trabalho.')
+        if tipo == TerminalPontoCalendario.FOLGA and prevista is True:
+            self.add_error('jornada_prevista', 'Selecione Dispensada para uma folga da empresa.')
+        return dados
 
 
 class CampoJornada(forms.ModelChoiceField):
