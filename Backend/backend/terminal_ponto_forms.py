@@ -21,10 +21,16 @@ class CampoTerminal(forms.ModelChoiceField):
 
 
 class SeletorColaboradorEspelho(forms.SelectMultiple):
+    def optgroups(self, name, value, attrs=None):
+        self.terminais_por_colaborador = {
+            str(pessoa.pk): ' '.join(str(terminal.pk) for terminal in pessoa.terminais.all())
+            for pessoa in self.choices.queryset
+        }
+        return super().optgroups(name, value, attrs)
+
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
         opcao = super().create_option(name, value, label, selected, index, subindex, attrs)
-        if hasattr(value, 'instance'):
-            opcao['attrs']['data-terminais'] = ' '.join(str(terminal.pk) for terminal in value.instance.terminais.all())
+        opcao['attrs']['data-terminais'] = self.terminais_por_colaborador.get(str(value), '')
         return opcao
 
 

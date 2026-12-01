@@ -21,6 +21,9 @@
         <div class="col-md-6{% if campo.name == 'inicio' or campo.name == 'fim' %} espelho-data-personalizada{% endif %}">
           <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
           {{ campo }}
+          {% if campo.name == 'colaborador' %}
+          <div class="form-text" id="espelho-sem-colaboradores" hidden>Nenhum colaborador disponível para este filtro.</div>
+          {% endif %}
           {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
           {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
@@ -45,10 +48,11 @@
   function atualizarColaboradoresEspelho() {
     const selecionados = new Set(Array.from(colaboradorEspelho.selectedOptions, opcao => opcao.value));
     const disponiveis = opcoesColaboradorEspelho.filter(
-      opcao => !terminalEspelho.value || opcao.dataset.terminais.split(' ').includes(terminalEspelho.value)
+      opcao => !terminalEspelho.value || (opcao.dataset.terminais || '').split(' ').includes(terminalEspelho.value)
     );
     colaboradorEspelho.replaceChildren(...disponiveis);
     disponiveis.forEach(opcao => { opcao.selected = selecionados.has(opcao.value); });
+    document.getElementById('espelho-sem-colaboradores').hidden = disponiveis.length > 0;
     if (window.jQuery && jQuery.fn.select2) {
       jQuery(colaboradorEspelho).trigger('change.select2');
     }
