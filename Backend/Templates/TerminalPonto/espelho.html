@@ -153,6 +153,11 @@
               {% if linha.ausencia and linha.situacao != 'pendente' or linha.ausencia and linha.tem_batidas %}
               <span class="d-block small espelho-pendente">Ausência justificada</span>
               {% endif %}
+              {% if linha.abono %}
+              <span class="small">· {{ linha.abono }} abonadas</span>
+              {% elif linha.tem_saida_justificada %}
+              <span class="small">· Saída justificada</span>
+              {% endif %}
               {% for instante, rotulo in linha.intervencoes %}
               <span class="d-block small">{{ instante|date:"H:i" }} · {{ rotulo }}</span>
               {% endfor %}

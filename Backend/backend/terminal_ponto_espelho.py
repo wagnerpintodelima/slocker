@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from backend.models import (
     TerminalPontoAjuste, TerminalPontoCalendario, TerminalPontoColaborador,
-    TerminalPontoMarcacaoTratada,
+    TerminalPontoMarcacaoTratada, TerminalPontoSaidaJustificada,
 )
 
 
@@ -47,21 +47,29 @@ def montar_espelho(empresa, terminal, colaborador, inicio, fim):
         pessoas = pessoas.filter(Q(terminais=terminal) | Q(pk__in=marcacoes.values('colaborador'))).distinct()
 
     por_dia = defaultdict(list)
+    ids_por_dia = defaultdict(list)
     intervencoes = defaultdict(list)
-    for pessoa_id, instante, original, considerada in marcacoes.order_by('marcado_em', 'id').values_list(
-        'colaborador_id', 'marcado_em', 'original_id', 'considerada',
+    for pessoa_id, instante, original, considerada, batida_id in marcacoes.order_by('marcado_em', 'id').values_list(
+        'colaborador_id', 'marcado_em', 'original_id', 'considerada', 'id',
     ):
         if timezone.is_aware(instante):
             instante = timezone.localtime(instante, fuso)
         chave = (pessoa_id, instante.date())
         if considerada:
             por_dia[chave].append(instante)
+            ids_por_dia[chave].append(batida_id)
         if not original or not considerada:
             if not considerada:
                 rotulo = 'Desconsiderada' if original else 'Manual desconsiderada'
             else:
                 rotulo = 'Incluída'
             intervencoes[chave].append((instante, rotulo))
+
+    saidas_justificadas = {}
+    for saida_id, retorno_id, minutos in TerminalPontoSaidaJustificada.objects.filter(
+        saida__in=marcacoes,
+    ).order_by('-pk').values_list('saida_id', 'retorno_id', 'minutos_abonados'):
+        saidas_justificadas.setdefault((saida_id, retorno_id), minutos)
 
     ausencias_por_pessoa = defaultdict(list)
     for pessoa_id, primeiro, ultimo in TerminalPontoAjuste.objects.filter(
@@ -94,7 +102,11 @@ def montar_espelho(empresa, terminal, colaborador, inicio, fim):
             chave = (pessoa.pk, dia)
             batidas = por_dia.get(chave, [])
             if dia <= agora.date() or batidas:
-                linha = montar_dia(dia, pessoa.jornada, batidas, jornada_prevista)
+                ids = ids_por_dia[chave]
+                pausas = zip(ids[1::2], ids[2::2])
+                decisoes = [saidas_justificadas[par] for par in pausas if par in saidas_justificadas]
+                linha = montar_dia(dia, pessoa.jornada, batidas, jornada_prevista, sum(decisoes))
+                linha['tem_saida_justificada'] = bool(decisoes)
             else:
                 linha = {'data': dia, 'situacao': 'futuro', 'horarios': [None] * 4}
             linha.update(
@@ -138,7 +150,7 @@ def domingo_de_pascoa(ano):
     return date(ano, mes, dia + 1)
 
 
-def montar_dia(dia, jornada, batidas, jornada_prevista):
+def montar_dia(dia, jornada, batidas, jornada_prevista, abono=0):
     if jornada_prevista:
         minutos_previstos = jornada.minutos_previstos if jornada else None
     else:
@@ -174,9 +186,12 @@ def montar_dia(dia, jornada, batidas, jornada_prevista):
         return linha
 
     minutos_trabalhados = int(trabalhado // 60)
+    abono_aplicado = min(abono, max(0, minutos_previstos - minutos_trabalhados))
     linha.update(
         minutos=(minutos_previstos, minutos_trabalhados),
-        **montar_saldo(minutos_previstos, minutos_trabalhados),
+        abono_aplicado=abono_aplicado,
+        abono=formatar_duracao(abono_aplicado) if abono_aplicado else '',
+        **montar_saldo(minutos_previstos, minutos_trabalhados, abono_aplicado),
     )
     return linha
 
@@ -201,7 +216,7 @@ def totalizar(linhas):
         elif trabalhado >= previsto:
             positivos += trabalhado - previsto
         else:
-            negativos += previsto - trabalhado
+            negativos += previsto - trabalhado - linha['abono_aplicado']
     return {
         'positivos': formatar_duracao(positivos),
         'negativos': formatar_duracao(negativos),
@@ -210,8 +225,8 @@ def totalizar(linhas):
     }
 
 
-def montar_saldo(previstos, trabalhados):
-    saldo = trabalhados - previstos
+def montar_saldo(previstos, trabalhados, abono=0):
+    saldo = trabalhados + abono - previstos
     sinal = '+' if saldo > 0 else '−' if saldo < 0 else ''
     return {
         'previsto': formatar_minutos(previstos),

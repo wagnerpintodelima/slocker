@@ -11,8 +11,12 @@ from django.views.decorators.http import require_http_methods
 from backend.Controller.TerminalPontoController import empresa_selecionada, selecionar_empresa
 from backend.models import TerminalPontoAjuste as Ajuste
 from backend.models import TerminalPontoMarcacaoTratada as Tratada
+from backend.models import TerminalPontoSaidaJustificada
 from backend.terminal_ponto_ajuste_forms import AjustePontoForm, FiltroAjusteForm
-from backend.terminal_ponto_tratamento import alertas_duplicidade, instante_local, registrar_ajuste
+from backend.terminal_ponto_tratamento import (
+    alertas_duplicidade, instante_local, intervalos_entre_batidas, registrar_ajuste,
+    registrar_saida_justificada,
+)
 
 
 @login_required
@@ -41,13 +45,20 @@ def ajustePontoView(request):
         historico = list(ajustes.filter(
             Q(marcacao__in=marcacoes) | Q(pk__in=ausencias) | Q(revoga__in=ausencias),
         ).select_related('marcacao', 'substituta', 'criado_por').order_by('-pk'))
+        saidas_justificadas = TerminalPontoSaidaJustificada.objects.filter(
+            saida__in=marcacoes,
+        ).select_related('saida', 'retorno', 'criado_por').order_by('-pk')
+        intervalos = intervalos_entre_batidas([batida for batida in marcacoes if batida.considerada])
         form = AjustePontoForm(
             request.POST if request.method == 'POST' else None,
-            dia=dia, marcacoes=marcacoes, ausencias=ativas,
+            dia=dia, marcacoes=marcacoes, ausencias=ativas, intervalos=intervalos,
         )
         if request.method == 'POST' and form.is_valid():
             try:
-                registrar_ajuste(colaborador, dia, form.cleaned_data, request.user)
+                if form.cleaned_data['acao'] == form.SAIDA_JUSTIFICADA:
+                    registrar_saida_justificada(colaborador, dia, form.cleaned_data, request.user)
+                else:
+                    registrar_ajuste(colaborador, dia, form.cleaned_data, request.user)
             except ValidationError as erro:
                 form.add_error(None, erro)
             else:
@@ -55,6 +66,7 @@ def ajustePontoView(request):
                 return redirect(request.get_full_path())
         contexto.update(
             colaborador=colaborador, dia=dia, marcacoes=marcacoes, ausencias=ativas,
+            saidas_justificadas=saidas_justificadas,
             alertas=alertas_duplicidade(marcacoes, historico), historico=historico, form=form,
         )
 

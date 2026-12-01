@@ -1,6 +1,6 @@
 """Consulta batidas tratadas e registra decisões de revisão."""
 
-from datetime import datetime
+from datetime import datetime, time
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -8,7 +8,38 @@ from django.db import transaction
 from django.utils import timezone
 
 from backend.models import TerminalPontoAjuste as Ajuste
-from backend.models import TerminalPontoColaborador, TerminalPontoMarcacaoTratada as Tratada
+from backend.models import TerminalPontoColaborador, TerminalPontoMarcacaoTratada as Tratada, TerminalPontoSaidaJustificada
+
+
+def intervalos_entre_batidas(marcacoes):
+    return [
+        (saida, retorno)
+        for saida, retorno in zip(marcacoes[1::2], marcacoes[2::2])
+        if saida.marcado_em < retorno.marcado_em
+    ]
+
+
+@transaction.atomic
+def registrar_saida_justificada(colaborador, dia, dados, usuario):
+    TerminalPontoColaborador.objects.select_for_update().get(pk=colaborador.pk)
+    batidas = list(Tratada.objects.filter(
+        colaborador=colaborador, considerada=True,
+        marcado_em__range=(instante_local(dia, time.min), instante_local(dia, time.max)),
+    ).order_by('marcado_em', 'id'))
+    for saida, retorno in intervalos_entre_batidas(batidas):
+        if dados['intervalo'] != f'{saida.pk}:{retorno.pk}':
+            continue
+        duracao = int((retorno.marcado_em - saida.marcado_em).total_seconds() // 60)
+        minutos = 0
+        if dados['com_abono'] == 'sim':
+            minutos = dados['minutos_abonados'] if dados['minutos_abonados'] is not None else duracao
+            if not 1 <= minutos <= duracao:
+                raise ValidationError('Informe minutos de abono entre 1 e a duração do intervalo.')
+        return TerminalPontoSaidaJustificada.objects.create(
+            saida=saida, retorno=retorno, minutos_abonados=minutos,
+            justificativa=dados['justificativa'], criado_por=usuario,
+        )
+    raise ValidationError('O intervalo mudou. Atualize a tela e selecione as batidas atuais.')
 
 
 def instante_local(dia, hora):

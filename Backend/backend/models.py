@@ -272,6 +272,20 @@ class TerminalPontoAjuste(models.Model):
         db_table = 'terminal_ponto_ajuste'
 
 
+class TerminalPontoSaidaJustificada(models.Model):
+    id = models.AutoField(primary_key=True)
+    saida = models.ForeignKey(TerminalPontoMarcacaoTratada, models.DO_NOTHING, db_column='saida', related_name='+')
+    retorno = models.ForeignKey(TerminalPontoMarcacaoTratada, models.DO_NOTHING, db_column='retorno', related_name='+')
+    minutos_abonados = models.PositiveIntegerField(default=0)
+    justificativa = models.TextField()
+    criado_por = models.ForeignKey(User, models.DO_NOTHING, db_column='criado_por')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_saida_justificada'
+
+
 class TerminalPontoJornada(models.Model):
     id = models.AutoField(primary_key=True)
     client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')

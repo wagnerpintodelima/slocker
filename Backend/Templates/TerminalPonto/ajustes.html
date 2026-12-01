@@ -60,6 +60,9 @@
         {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
       </div>
       {% endfor %}
+      <p class="col-12 small text-muted mb-0" id="orientacao-saida" hidden>
+        Selecione um intervalo entre duas batidas consideradas. Para revisar a decisão, registre um novo ajuste para o mesmo intervalo.
+      </p>
       <div class="col-12"><button class="btn btn-primary" type="submit">Registrar ajuste</button></div>
     </form>
   </div></div>
@@ -81,27 +84,62 @@
       </table>
     </div>
   </div></div>
+  <div class="card"><div class="card-body pt-3">
+    <h2 class="h5">Histórico de saídas justificadas</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Data do ajuste</th><th>Intervalo</th><th>Tratamento</th><th>Responsável</th><th>Justificativa</th></tr></thead>
+        <tbody>
+        {% for item in saidas_justificadas %}
+        <tr>
+          <td>{{ item.criado_em|date:"d/m/Y H:i" }}</td>
+          <td>{{ item.saida.marcado_em|date:"H:i:s" }} – {{ item.retorno.marcado_em|date:"H:i:s" }}</td>
+          <td>{% if item.minutos_abonados %}Com abono · {{ item.minutos_abonados }} min{% else %}Sem abono{% endif %}</td>
+          <td>{{ item.criado_por.get_full_name|default:item.criado_por.username }}</td>
+          <td>{{ item.justificativa }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5">Nenhuma saída justificada neste dia.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div></div>
   {% endif %}
 </div>
 {% endblock %}
 
 {% block js %}
 {% if form %}
+{{ form.duracoes|json_script:"duracoes-saidas" }}
 <script>
   const acaoAjustePonto = document.getElementById('id_acao');
   const camposAjustePonto = {
     incluir: ['horario'], desconsiderar: ['marcacao'], restabelecer: ['marcacao'],
     corrigir: ['marcacao', 'horario'], confirmar: ['marcacao'],
-    ausencia: ['fim_ausencia'], revogar_ausencia: ['ausencia']
+    ausencia: ['fim_ausencia'], revogar_ausencia: ['ausencia'],
+    saida_justificada: ['intervalo', 'com_abono']
   };
   function atualizarCamposAjustePonto() {
-    const campos = camposAjustePonto[acaoAjustePonto.value] || [];
-    for (const nome of ['marcacao', 'horario', 'fim_ausencia', 'ausencia']) {
+    const campos = [...(camposAjustePonto[acaoAjustePonto.value] || [])];
+    const saida = acaoAjustePonto.value === 'saida_justificada';
+    if (saida && comAbono.value === 'sim') campos.push('minutos_abonados');
+    document.getElementById('orientacao-saida').hidden = !saida;
+    for (const nome of ['marcacao', 'horario', 'fim_ausencia', 'ausencia', 'intervalo', 'com_abono', 'minutos_abonados']) {
       const grupo = document.querySelector('[data-campo-ajuste="' + nome + '"]');
       grupo.hidden = !campos.includes(nome);
       document.getElementById('id_' + nome).disabled = grupo.hidden;
     }
   }
+  const intervalo = document.getElementById('id_intervalo');
+  const comAbono = document.getElementById('id_com_abono');
+  const minutos = document.getElementById('id_minutos_abonados');
+  const duracoes = JSON.parse(document.getElementById('duracoes-saidas').textContent);
+  function preencherAbono() {
+    const duracao = duracoes[intervalo.value];
+    minutos.value = duracao || '';
+    atualizarCamposAjustePonto();
+  }
+  intervalo.addEventListener('change', preencherAbono);
+  comAbono.addEventListener('change', preencherAbono);
   acaoAjustePonto.addEventListener('change', atualizarCamposAjustePonto);
   atualizarCamposAjustePonto();
 </script>
