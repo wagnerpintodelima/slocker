@@ -20,10 +20,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from backend.Controller import AutomationController
-from backend.Controller.ProdutoController import produtoFotoView
+from backend.Controller.ImagemCadastroController import imagemCadastroView
 
 urlpatterns = [
-    re_path(r'^media/backend/upload/produto/(?P<nome>[A-Za-z0-9_-]+)\.png$', produtoFotoView, name='ProdutoFotoView'),
+    re_path(
+        r'^media/backend/upload/(?P<pasta>produto|client|company|carro|maquina|user_app|tecnico(?:/auten)?|'
+        r'viagem(?:/instalacao)?|ordem/producao)/(?P<nome>[A-Za-z0-9_.@+\-]+\.(?i:png|jpg|jpeg|gif|webp|bmp|ico|avif))$',
+        imagemCadastroView, name='ImagemCadastroView',
+    ),
     path('', RedirectView.as_view(url='/gestao/login/', permanent=False), name='rootRedirect'),
     path('admin/', admin.site.urls),
     path('api/', include('backend.urlsAPI')),
