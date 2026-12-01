@@ -16,9 +16,11 @@ from django.http import JsonResponse
 from django.utils import timezone as django_timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.dateparse import parse_datetime
+from django.utils.html import format_html
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
+from backend.Controller.BaseController import doLog
 from backend.Controller.BaseController import getHashSMX as getHash
 from backend.models import TerminalPonto, TerminalPontoColaborador, TerminalPontoMarcacao
 
@@ -315,6 +317,13 @@ def processar_marcacao(dados):
             if not salvar_foto(Path(marcacao.foto), foto):
                 transaction.set_rollback(True)
                 return resultado(409, "Já existe outra foto para o UUID da marcação.")
+
+            if criada and not settings.DEBUG:
+                horario = django_timezone.localtime(marcado_em) if settings.USE_TZ else marcado_em
+                doLog('Terminal Ponto', format_html(
+                    '<b>PONTO REGISTRADO</b> · Matrícula {} · Terminal #{} · {}',
+                    colaborador.codigo[:20], terminal.pk, horario.strftime('%d/%m/%Y %H:%M:%S'),
+                ), 2)
     except TerminalPontoColaborador.DoesNotExist:
         return resultado(404, "Colaborador desconhecido neste terminal.")
     except DatabaseError:

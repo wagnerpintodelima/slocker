@@ -1,19 +1,50 @@
 import datetime
 import os
 import json
+from pathlib import Path
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from backend.Controller.BaseController import saveFile, DateSTR2Datetime
 from backend.models import Produto, TIPO_MOV_ESTOQUE_CHOICES, Client, ProdutoComposto, ProdutoCompostoChild
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 from backend.Controller.BaseController import doLog
 from slock.settings import DOMAIN_ASSETS, BASE_DIR
 from django.db import transaction
 
 _PATH_FILE_PRODUTO = 'backend/upload/produto/'
+
+
+@require_safe
+def produtoFotoView(request, nome):
+    pasta = (Path(settings.MEDIA_ROOT) / _PATH_FILE_PRODUTO).resolve()
+    caminho = (pasta / (nome + '.png')).resolve()
+    if caminho.parent != pasta:
+        raise Http404
+    try:
+        arquivo = caminho.open('rb')
+    except (FileNotFoundError, IsADirectoryError) as erro:
+        raise Http404 from erro
+    cabecalho = arquivo.read(12)
+    if cabecalho.startswith(b'\x89PNG\r\n\x1a\n'):
+        tipo = 'image/png'
+    elif cabecalho.startswith(b'\xff\xd8\xff'):
+        tipo = 'image/jpeg'
+    elif cabecalho.startswith((b'GIF87a', b'GIF89a')):
+        tipo = 'image/gif'
+    elif cabecalho.startswith(b'RIFF') and cabecalho[8:12] == b'WEBP':
+        tipo = 'image/webp'
+    else:
+        arquivo.close()
+        raise Http404
+    arquivo.seek(0)
+    resposta = FileResponse(arquivo, content_type=tipo)
+    resposta['X-Content-Type-Options'] = 'nosniff'
+    return resposta
+
 
 @login_required
 def indexView(request):

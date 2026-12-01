@@ -14,14 +14,16 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.views.generic import RedirectView
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from backend.Controller import AutomationController
+from backend.Controller.ProdutoController import produtoFotoView
 
 urlpatterns = [
+    re_path(r'^media/backend/upload/produto/(?P<nome>[A-Za-z0-9_-]+)\.png$', produtoFotoView, name='ProdutoFotoView'),
     path('', RedirectView.as_view(url='/gestao/login/', permanent=False), name='rootRedirect'),
     path('admin/', admin.site.urls),
     path('api/', include('backend.urlsAPI')),
