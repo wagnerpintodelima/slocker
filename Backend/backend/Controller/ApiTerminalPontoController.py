@@ -16,7 +16,7 @@ from django.http import JsonResponse
 from django.utils import timezone as django_timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.dateparse import parse_datetime
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -320,10 +320,19 @@ def processar_marcacao(dados):
 
             if criada and not settings.DEBUG:
                 horario = django_timezone.localtime(marcado_em) if settings.USE_TZ else marcado_em
-                doLog('Terminal Ponto', format_html(
-                    '<b>PONTO REGISTRADO</b> · Matrícula {} · Terminal #{} · {}',
+                detalhes = format_html(
+                    ' · Matrícula {} · Terminal #{} · {}',
                     colaborador.codigo[:20], terminal.pk, horario.strftime('%d/%m/%Y %H:%M:%S'),
-                ), 2)
+                )
+                prefixo = '<b>PONTO REGISTRADO</b> · '
+                limite_nome = 255 - len(prefixo) - len(detalhes)
+                nome = colaborador.nome
+                if len(escape(nome)) > limite_nome:
+                    while len(escape(nome)) >= limite_nome:
+                        nome = nome[:-1]
+                    nome += '…'
+                descricao = format_html('<b>PONTO REGISTRADO</b> · {}{}', nome, detalhes)
+                doLog('Terminal Ponto', descricao, 2)
     except TerminalPontoColaborador.DoesNotExist:
         return resultado(404, "Colaborador desconhecido neste terminal.")
     except DatabaseError:
