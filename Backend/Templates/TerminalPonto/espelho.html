@@ -119,10 +119,10 @@
         </thead>
         <tbody>
           {% for linha in dias %}
-          <tr{% if linha.feriado %} class="espelho-feriado"{% elif linha.fim_de_semana %} class="espelho-fim-semana"{% endif %}>
+          <tr{% if linha.descricao_calendario and not linha.jornada_prevista %} class="espelho-feriado"{% elif linha.fim_de_semana and not linha.jornada_prevista %} class="espelho-fim-semana"{% endif %}>
             <th scope="row">
               {{ linha.data|date:"d/m/Y" }}
-              {% if linha.feriado %}<span class="d-block small espelho-feriado-nome">{{ linha.feriado }}</span>
+              {% if linha.descricao_calendario %}<span class="d-block small espelho-feriado-nome">{{ linha.descricao_calendario }}</span>
               {% else %}<span class="d-block small fw-normal text-muted espelho-dia-semana">{{ linha.data|date:"l" }}</span>{% endif %}
             </th>
             {% for batida in linha.horarios %}
@@ -141,7 +141,7 @@
               {% if linha.situacao == 'pendente' %}
                 {% if linha.ausencia and not linha.tem_batidas %}
                 <span class="espelho-pendente">Ausência justificada</span>
-                {% elif periodo != 'personalizado' and linha.tem_batidas and pessoa.jornada %}
+                {% elif periodo != 'personalizado' and linha.tem_batidas and linha.saldo != 'Sem jornada' %}
                 <span class="espelho-pendente d-print-none">{{ linha.saldo }}</span>
                 <span class="espelho-pendente d-none d-print-inline">Conferir</span>
                 {% else %}
@@ -171,7 +171,7 @@
                   <span class="small">Horas faltantes</span><strong>{{ resumo.negativos }}</strong>
                 </div>
                 <div class="espelho-total espelho-total-especial">
-                  <span class="small">Sábados, domingos e feriados</span><strong>{{ resumo.dias_especiais }}</strong>
+                  <span class="small">Dias sem jornada prevista</span><strong>{{ resumo.dias_especiais }}</strong>
                 </div>
                 <div class="espelho-total espelho-total-geral">
                   <span class="small">Total de horas trabalhadas</span><strong>{{ resumo.trabalhado }}</strong>

@@ -8,7 +8,10 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from backend.models import TerminalPontoAjuste, TerminalPontoColaborador, TerminalPontoMarcacaoTratada
+from backend.models import (
+    TerminalPontoAjuste, TerminalPontoCalendario, TerminalPontoColaborador,
+    TerminalPontoMarcacaoTratada,
+)
 
 
 FERIADOS_NACIONAIS = {
@@ -67,22 +70,37 @@ def montar_espelho(empresa, terminal, colaborador, inicio, fim):
     ).values_list('colaborador_id', 'inicio_ausencia', 'fim_ausencia'):
         ausencias_por_pessoa[pessoa_id].append((primeiro, ultimo))
 
+    calendario = {
+        item.data: item for item in TerminalPontoCalendario.objects.filter(
+            client=empresa, data__range=(inicio, fim),
+        )
+    }
     dias = []
     for n in range((fim - inicio).days + 1):
         dia = inicio + timedelta(days=n)
-        dias.append((dia, nome_feriado(dia)))
+        excecao = calendario.get(dia)
+        feriado = nome_feriado(dia)
+        fim_de_semana = dia.weekday() >= 5
+        dias.append((
+            dia,
+            excecao.descricao if excecao else feriado,
+            excecao.jornada_prevista if excecao else not (feriado or fim_de_semana),
+            fim_de_semana,
+        ))
     espelho = []
     for pessoa in pessoas.select_related('jornada').order_by('nome', 'codigo'):
         linhas = []
-        for dia, feriado in dias:
+        for dia, descricao_calendario, jornada_prevista, fim_de_semana in dias:
             chave = (pessoa.pk, dia)
             batidas = por_dia.get(chave, [])
             if dia <= agora.date() or batidas:
-                linha = montar_dia(dia, pessoa.jornada, batidas)
+                linha = montar_dia(dia, pessoa.jornada, batidas, jornada_prevista)
             else:
                 linha = {'data': dia, 'situacao': 'futuro', 'horarios': [None] * 4}
             linha.update(
-                feriado=feriado, fim_de_semana=dia.weekday() >= 5,
+                descricao_calendario=descricao_calendario,
+                jornada_prevista=jornada_prevista,
+                fim_de_semana=fim_de_semana,
                 intervencoes=intervencoes.get(chave, []),
                 ausencia=any(primeiro <= dia <= ultimo for primeiro, ultimo in ausencias_por_pessoa[pessoa.pk]),
             )
@@ -120,18 +138,27 @@ def domingo_de_pascoa(ano):
     return date(ano, mes, dia + 1)
 
 
-def montar_dia(dia, jornada, batidas):
+def montar_dia(dia, jornada, batidas, jornada_prevista):
+    if jornada_prevista:
+        minutos_previstos = jornada.minutos_previstos if jornada else None
+    else:
+        minutos_previstos = 0
     linha = {
         'data': dia,
         'horarios': distribuir_horarios(batidas),
         'pares_extras': list(zip_longest(batidas[4::2], batidas[5::2])),
         'tem_batidas': bool(batidas),
-        'previsto': jornada.carga_horaria if jornada else '—',
+        'previsto': formatar_minutos(minutos_previstos) if minutos_previstos is not None else '—',
         'trabalhado': '—',
         'saldo': 'Sem batidas' if not batidas else 'Sem jornada',
         'situacao': 'pendente',
     }
-    if not batidas or not jornada:
+    if not batidas:
+        if not jornada_prevista:
+            linha['saldo'] = 'Sem jornada prevista'
+        return linha
+
+    if minutos_previstos is None:
         return linha
 
     if len(batidas) % 2:
@@ -147,7 +174,6 @@ def montar_dia(dia, jornada, batidas):
         return linha
 
     minutos_trabalhados = int(trabalhado // 60)
-    minutos_previstos = jornada.minutos_previstos
     linha.update(
         minutos=(minutos_previstos, minutos_trabalhados),
         **montar_saldo(minutos_previstos, minutos_trabalhados),
@@ -170,7 +196,7 @@ def totalizar(linhas):
             continue
         previsto, trabalhado = linha['minutos']
         total_trabalhado += trabalhado
-        if linha.get('feriado') or linha.get('fim_de_semana'):
+        if not linha['jornada_prevista']:
             dias_especiais += trabalhado
         elif trabalhado >= previsto:
             positivos += trabalhado - previsto
