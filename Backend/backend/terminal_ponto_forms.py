@@ -20,7 +20,7 @@ class CampoTerminal(forms.ModelChoiceField):
         return terminal.nome
 
 
-class SeletorColaboradorEspelho(forms.SelectMultiple):
+class SeletorColaboradorEspelho(forms.CheckboxSelectMultiple):
     def optgroups(self, name, value, attrs=None):
         self.terminais_por_colaborador = {
             str(pessoa.pk): ' '.join(str(terminal.pk) for terminal in pessoa.terminais.all())
@@ -46,7 +46,7 @@ class TerminalPontoEspelhoForm(forms.Form):
     )
     colaborador = CampoColaboradorEspelho(
         queryset=TerminalPontoColaborador.objects.none(), required=False,
-        label='Colaboradores', widget=SeletorColaboradorEspelho(attrs={'class': 'form-select'}),
+        label='Colaboradores', widget=SeletorColaboradorEspelho(attrs={'class': 'form-check-input'}),
         help_text='Deixe vazio para incluir todos os colaboradores do filtro.',
     )
     periodo = forms.ChoiceField(

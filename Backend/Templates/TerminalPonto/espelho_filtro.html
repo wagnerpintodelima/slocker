@@ -19,12 +19,29 @@
         <input type="hidden" name="client" value="{{ empresa.pk }}">
         {% for campo in form %}
         <div class="col-md-6{% if campo.name == 'inicio' or campo.name == 'fim' %} espelho-data-personalizada{% endif %}">
+          {% if campo.name == 'colaborador' %}
+          <fieldset aria-describedby="espelho-ajuda-colaboradores">
+            <legend class="form-label fs-6 float-none">{{ campo.label }}</legend>
+            <input type="search" class="form-control mb-2" id="espelho-busca-colaborador"
+                   aria-label="Buscar colaborador por nome ou código" placeholder="Buscar por nome ou código" hidden>
+            <div class="border rounded px-3 py-2 overflow-auto" style="max-height: 14rem" id="espelho-lista-colaboradores">
+              {% for opcao in campo %}
+              <div class="form-check py-1" data-colaborador>
+                {{ opcao.tag }}
+                <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label>
+              </div>
+              {% empty %}
+              <div class="text-muted small">Nenhum colaborador cadastrado nesta empresa.</div>
+              {% endfor %}
+              <div class="text-muted small" id="espelho-sem-colaboradores" hidden></div>
+            </div>
+            <div class="form-text" id="espelho-ajuda-colaboradores">{{ campo.help_text }}</div>
+            <div class="small fw-semibold mt-1" id="espelho-total-selecionados" role="status"></div>
+          </fieldset>
+          {% else %}
           <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
           {{ campo }}
-          {% if campo.name == 'colaborador' %}
-          <div class="form-text" id="espelho-sem-colaboradores" hidden>Nenhum colaborador disponível para este filtro.</div>
           {% endif %}
-          {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
           {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
         </div>
         {% endfor %}
@@ -41,21 +58,38 @@
 {% block js %}
 <script>
   const terminalEspelho = document.getElementById('id_terminal');
-  const colaboradorEspelho = document.getElementById('id_colaborador');
-  const opcoesColaboradorEspelho = Array.from(colaboradorEspelho.options);
+  const listaEspelho = document.getElementById('espelho-lista-colaboradores');
+  const buscaEspelho = document.getElementById('espelho-busca-colaborador');
+  const mensagemEspelho = document.getElementById('espelho-sem-colaboradores');
+  const totalEspelho = document.getElementById('espelho-total-selecionados');
   const periodoEspelho = document.getElementById('id_periodo');
 
+  function normalizarBuscaEspelho(texto) {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  const colaboradoresEspelho = Array.from(listaEspelho.querySelectorAll('[data-colaborador]'), linha => ({
+    linha,
+    campo: linha.querySelector('input'),
+    nome: normalizarBuscaEspelho(linha.querySelector('label').textContent)
+  }));
+
   function atualizarColaboradoresEspelho() {
-    const selecionados = new Set(Array.from(colaboradorEspelho.selectedOptions, opcao => opcao.value));
-    const disponiveis = opcoesColaboradorEspelho.filter(
-      opcao => !terminalEspelho.value || (opcao.dataset.terminais || '').split(' ').includes(terminalEspelho.value)
-    );
-    colaboradorEspelho.replaceChildren(...disponiveis);
-    disponiveis.forEach(opcao => { opcao.selected = selecionados.has(opcao.value); });
-    document.getElementById('espelho-sem-colaboradores').hidden = disponiveis.length > 0;
-    if (window.jQuery && jQuery.fn.select2) {
-      jQuery(colaboradorEspelho).trigger('change.select2');
+    const busca = normalizarBuscaEspelho(buscaEspelho.value);
+    let disponiveis = 0;
+    let visiveis = 0;
+    let selecionados = 0;
+    for (const { linha, campo, nome } of colaboradoresEspelho) {
+      const vinculado = !terminalEspelho.value || (campo.dataset.terminais || '').split(' ').includes(terminalEspelho.value);
+      campo.disabled = !vinculado;
+      linha.hidden = !vinculado || (!campo.checked && !nome.includes(busca));
+      disponiveis += Number(vinculado);
+      visiveis += Number(!linha.hidden);
+      selecionados += Number(vinculado && campo.checked);
     }
+    mensagemEspelho.hidden = visiveis > 0 || colaboradoresEspelho.length === 0;
+    mensagemEspelho.textContent = disponiveis ? 'Nenhum nome encontrado na busca.' : 'Nenhum colaborador vinculado a este terminal.';
+    totalEspelho.textContent = selecionados ? selecionados + ' selecionado(s)' : '';
   }
 
   function atualizarDatasEspelho() {
@@ -68,15 +102,11 @@
   }
 
   terminalEspelho.addEventListener('change', atualizarColaboradoresEspelho);
+  buscaEspelho.addEventListener('input', atualizarColaboradoresEspelho);
+  listaEspelho.addEventListener('change', atualizarColaboradoresEspelho);
   periodoEspelho.addEventListener('change', atualizarDatasEspelho);
+  buscaEspelho.hidden = colaboradoresEspelho.length === 0;
   atualizarColaboradoresEspelho();
-  if (window.jQuery && jQuery.fn.select2) {
-    jQuery(colaboradorEspelho).select2({
-      placeholder: 'Todos os colaboradores',
-      width: '100%',
-      closeOnSelect: false
-    });
-  }
   atualizarDatasEspelho();
 </script>
 {% endblock %}
