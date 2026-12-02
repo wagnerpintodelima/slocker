@@ -460,15 +460,22 @@
             </li><!-- End Forms Nav -->
 
             <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name != 'EspelhoPontoReportView' %}collapsed{% endif %}" data-bs-target="#forms-nav-reports" data-bs-toggle="collapse" href="#">
+                <a class="nav-link {% if request.resolver_match.url_name != 'EspelhoPontoReportView' and request.resolver_match.url_name != 'TerminalPontoVistoriaView' %}collapsed{% endif %}" data-bs-target="#forms-nav-reports" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-file-earmark-bar-graph"></i><span>Relatórios</span><i class="bi bi-chevron-down ms-auto"></i>
                 </a>
-                <ul id="forms-nav-reports" class="nav-content collapse{% if request.resolver_match.url_name == 'EspelhoPontoReportView' %} show{% endif %}" data-bs-parent="#sidebar-nav">
+                <ul id="forms-nav-reports" class="nav-content collapse{% if request.resolver_match.url_name == 'EspelhoPontoReportView' or request.resolver_match.url_name == 'TerminalPontoVistoriaView' %} show{% endif %}" data-bs-parent="#sidebar-nav">
                     <li>
                         <a href="{% url 'EspelhoPontoReportView' %}">
                             <i class="bi bi-circle"></i><span>Espelho de Ponto</span>
                         </a>
                     </li>
+                    {% if request.user.is_staff %}
+                    <li>
+                        <a href="{% url 'TerminalPontoVistoriaView' %}">
+                            <i class="bi bi-circle"></i><span>Vistoria de Fotos do Ponto</span>
+                        </a>
+                    </li>
+                    {% endif %}
                     <li>
                         <a href="{% url 'ItemReservaReportView' %}">
                             <i class="bi bi-circle"></i><span>Automações com Técnicos</span>

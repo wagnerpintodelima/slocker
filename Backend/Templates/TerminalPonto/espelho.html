@@ -148,7 +148,7 @@
                 <span class="espelho-pendente">{{ linha.saldo }}</span>
                 {% endif %}
               {% elif linha.trabalhado %}
-                <strong class="espelho-trabalhado-{{ linha.situacao }}">{% if linha.situacao == 'negativo' %}-{% else %}+{% endif %}{{ linha.trabalhado }}</strong>
+                <strong class="espelho-trabalhado-{{ linha.situacao }}">{% if linha.situacao == 'negativo' %}-{% else %}+{% endif %}{{ linha.trabalhado }}{% if linha.jornada_prevista %} ({{ linha.diferenca }}){% endif %}</strong>
               {% endif %}
               {% if linha.ausencia and linha.situacao != 'pendente' or linha.ausencia and linha.tem_batidas %}
               <span class="d-block small espelho-pendente">Ausência justificada</span>

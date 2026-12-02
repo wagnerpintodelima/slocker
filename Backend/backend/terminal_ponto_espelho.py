@@ -228,10 +228,12 @@ def totalizar(linhas):
 def montar_saldo(previstos, trabalhados, abono=0):
     saldo = trabalhados + abono - previstos
     sinal = '+' if saldo > 0 else '−' if saldo < 0 else ''
+    horas, minutos = divmod(abs(saldo), 60)
     return {
         'previsto': formatar_minutos(previstos),
         'trabalhado': formatar_duracao(trabalhados),
         'saldo': sinal + formatar_minutos(abs(saldo)),
+        'diferenca': f'{horas}h{minutos:02d}m' if horas else f'{minutos}m',
         'situacao': 'negativo' if saldo < 0 else 'positivo',
     }
 

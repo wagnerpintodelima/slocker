@@ -267,7 +267,9 @@ def espelhoPontoView(request):
             'filtros': filtros.urlencode(),
         })
 
-    return render(request, 'TerminalPonto/espelho_filtro.html', {'empresa': empresa, 'form': form})
+    return render(request, 'TerminalPonto/espelho_filtro.html', {
+        'empresa': empresa, 'form': form, 'titulo': 'Espelho de Ponto', 'rota_filtro': 'EspelhoPontoReportView',
+    })
 
 
 

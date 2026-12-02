@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Vistoria de Fotos do Ponto{% endblock %}
+{% block css %}
+<style>
+  .vistoria-miniatura { aspect-ratio: 4 / 3; background: #eef2f7; }
+  .vistoria-miniatura img { width: 100%; height: 100%; object-fit: contain; }
+  .vistoria-ampliada { max-height: 65vh; object-fit: contain; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="col-12">
+  <div class="pagetitle mb-3">
+    <h1>Vistoria de Fotos do Ponto</h1>
+    <p class="text-muted mt-1 mb-2">{{ empresa.razao_social }} · {{ inicio|date:"d/m/Y" }} a {{ fim|date:"d/m/Y" }} · {{ pagina.paginator.count }} registro(s)</p>
+    <a class="btn btn-outline-secondary" href="{% url 'TerminalPontoVistoriaView' %}?{{ filtros }}">
+      <i class="bi bi-arrow-left me-1"></i> Alterar filtros
+    </a>
+  </div>
+  <div class="row g-3">
+    {% for foto in fotos %}
+    <div class="col-6 col-lg-4 col-xl-3">
+      <button type="button" class="btn bg-white border rounded text-start w-100 h-100 p-0 overflow-hidden"
+              data-bs-toggle="modal" data-bs-target="#vistoria-detalhes"
+              data-foto="{{ foto.url }}" data-nome="{{ foto.item.colaborador.nome }}"
+              data-matricula="{{ foto.item.colaborador.codigo }}" data-terminal="{{ foto.item.terminal.nome }}"
+              data-batida="{{ foto.item.marcado_em|date:'d/m/Y H:i:s' }}" data-situacao="{{ foto.situacao }}"
+              data-registro="{{ foto.item.uuid }}">
+        <span class="vistoria-miniatura d-flex align-items-center justify-content-center">
+          {% if foto.url %}
+          <img src="{{ foto.url }}" loading="lazy" decoding="async" alt="">
+          <span class="small text-muted" hidden>Foto indisponível</span>
+          {% else %}
+          <span class="small text-muted">Foto indisponível</span>
+          {% endif %}
+        </span>
+        <span class="d-block p-2">
+          <strong class="d-block text-break">{{ foto.item.colaborador.nome }}</strong>
+          <span class="d-block small">{{ foto.item.marcado_em|date:"d/m/Y H:i:s" }}</span>
+          <span class="d-block small text-muted">{{ foto.item.terminal.nome }}</span>
+          <span class="badge {% if foto.situacao == 'Desconsiderada' %}bg-warning text-dark{% else %}bg-secondary{% endif %} mt-1">{{ foto.situacao }}</span>
+        </span>
+      </button>
+    </div>
+    {% empty %}
+    <p class="col-12 text-muted">Nenhuma batida original encontrada para estes filtros.</p>
+    {% endfor %}
+  </div>
+  {% if pagina.has_other_pages %}
+  <nav aria-label="Páginas da vistoria" class="d-flex flex-wrap align-items-center gap-3 mt-4">
+    {% if pagina.has_previous %}
+    <a class="btn btn-outline-primary" href="?{{ query_paginas }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+    <a class="btn btn-outline-primary" href="?{{ query_paginas }}&amp;pagina={{ pagina.next_page_number }}">Próxima</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="vistoria-detalhes" tabindex="-1" aria-labelledby="vistoria-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="vistoria-titulo">Detalhes da batida</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <img id="vistoria-foto" class="vistoria-ampliada w-100 rounded mb-3" alt="Foto da batida" hidden>
+        <p id="vistoria-sem-foto" class="text-muted" hidden>Foto indisponível.</p>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Colaborador</dt><dd class="col-sm-8" data-detalhe="nome"></dd>
+          <dt class="col-sm-4">Matrícula</dt><dd class="col-sm-8" data-detalhe="matricula"></dd>
+          <dt class="col-sm-4">Data e hora</dt><dd class="col-sm-8" data-detalhe="batida"></dd>
+          <dt class="col-sm-4">Terminal</dt><dd class="col-sm-8" data-detalhe="terminal"></dd>
+          <dt class="col-sm-4">Situação</dt><dd class="col-sm-8" data-detalhe="situacao"></dd>
+          <dt class="col-sm-4">Identificador</dt><dd class="col-sm-8 text-break" data-detalhe="registro"></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const modalVistoria = document.getElementById('vistoria-detalhes');
+  const fotoVistoria = document.getElementById('vistoria-foto');
+  const avisoVistoria = document.getElementById('vistoria-sem-foto');
+  modalVistoria.addEventListener('show.bs.modal', evento => {
+    const dados = evento.relatedTarget.dataset;
+    modalVistoria.querySelectorAll('[data-detalhe]').forEach(campo => {
+      campo.textContent = dados[campo.dataset.detalhe];
+    });
+    fotoVistoria.hidden = !dados.foto;
+    avisoVistoria.hidden = Boolean(dados.foto);
+    if (dados.foto) fotoVistoria.src = dados.foto;
+  });
+  modalVistoria.addEventListener('hidden.bs.modal', () => fotoVistoria.removeAttribute('src'));
+  fotoVistoria.addEventListener('error', () => {
+    fotoVistoria.hidden = true;
+    avisoVistoria.hidden = false;
+  });
+  document.querySelectorAll('.vistoria-miniatura img').forEach(foto => {
+    const indisponivel = () => {
+      foto.hidden = true;
+      foto.nextElementSibling.hidden = false;
+    };
+    foto.addEventListener('error', indisponivel);
+    if (foto.complete && !foto.naturalWidth) indisponivel();
+  });
+</script>
+{% endblock %}
