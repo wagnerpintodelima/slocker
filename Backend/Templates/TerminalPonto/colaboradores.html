@@ -24,7 +24,7 @@
     </div>
     {% if data %}
     <div class="table-responsive"><table class="table datatable align-middle">
-      <thead><tr><th>Foto</th><th>Matrícula</th><th>Nome</th><th>E-mail</th><th>Terminais</th><th>Jornada</th><th>Status</th><th>Ações</th></tr></thead>
+      <thead><tr><th>Foto</th><th>Matrícula</th><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Terminais</th><th>Jornada</th><th>Status</th><th>Ações</th></tr></thead>
       <tbody>
       {% for item in data %}
       <tr>
@@ -35,6 +35,7 @@
         <td><code>{{ item.codigo }}</code></td>
         <td class="fw-semibold">{{ item.nome }}</td>
         <td>{{ item.email|default:"—" }}</td>
+        <td>{{ item.telefone|default:"—" }}</td>
         <td>{% for terminal in item.terminais.all %}{{ terminal.nome }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
         <td>{{ item.jornada.nome|default:"—" }}</td>
         <td>{% if item.status %}<span class="badge bg-success">Ativo</span>{% else %}<span class="badge bg-secondary">Inativo</span>{% endif %}</td>

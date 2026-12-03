@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from backend.models import TerminalPonto, TerminalPontoCalendario, TerminalPontoColaborador, TerminalPontoMarcacao
 from backend.models import TerminalPontoJornada
+from backend.terminal_ponto_telefone import normalizar_telefone
 
 
 class CampoEmpresa(forms.ModelChoiceField):
@@ -221,6 +222,9 @@ class TerminalPontoColaboradorForm(forms.ModelForm):
     terminais = CampoTerminais(
         queryset=TerminalPonto.objects.none(), label='Terminais', widget=forms.CheckboxSelectMultiple,
     )
+    telefone = forms.CharField(required=False, max_length=32, widget=forms.TextInput(
+        attrs={'type': 'tel', 'class': 'form-control', 'autocomplete': 'tel'},
+    ))
     foto_upload = forms.FileField(
         label='Foto de perfil', required=False,
         widget=forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png', 'class': 'form-control'}),
@@ -229,7 +233,7 @@ class TerminalPontoColaboradorForm(forms.ModelForm):
 
     class Meta:
         model = TerminalPontoColaborador
-        fields = ('terminais', 'codigo', 'nome', 'email', 'jornada', 'foto_upload', 'status')
+        fields = ('terminais', 'codigo', 'nome', 'email', 'telefone', 'jornada', 'foto_upload', 'status')
         labels = {'codigo': 'Matrícula', 'status': 'Ativo'}
         field_classes = {'jornada': CampoJornada}
         widgets = {
@@ -254,6 +258,12 @@ class TerminalPontoColaboradorForm(forms.ModelForm):
         if outros.exclude(pk=self.instance.pk).exists():
             raise ValidationError('Já existe um colaborador com essa matrícula na empresa.')
         return codigo
+
+    def clean_telefone(self):
+        try:
+            return normalizar_telefone(self.cleaned_data['telefone'])
+        except ValueError as erro:
+            raise ValidationError(str(erro)) from erro
 
     def clean_foto_upload(self):
         arquivo = self.cleaned_data['foto_upload']

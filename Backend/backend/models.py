@@ -181,6 +181,7 @@ class TerminalPontoColaborador(models.Model):
     codigo = models.TextField()
     nome = models.CharField(max_length=100)
     email = models.EmailField(max_length=254, blank=True, null=True)
+    telefone = models.CharField(max_length=13, blank=True, null=True)
     foto = models.TextField(blank=True, null=True)
     status = models.BooleanField(default=True)
     created_at = models.DateTimeField(blank=True, null=True, auto_now_add=True)

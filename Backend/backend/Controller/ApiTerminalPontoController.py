@@ -11,6 +11,8 @@ from uuid import UUID
 from django.conf import settings
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.validators import validate_email
+
+from backend.terminal_ponto_telefone import normalizar_telefone
 from django.db import DatabaseError, transaction
 from django.http import JsonResponse
 from django.utils import timezone as django_timezone
@@ -189,6 +191,12 @@ def validar_colaboradores(dados):
                 except ValidationError:
                     raise ValidationError(f"Colaborador {indice}: e-mail inválido.")
             campos["email"] = email or None
+
+        if "telefone" in item:
+            try:
+                campos["telefone"] = normalizar_telefone(item["telefone"])
+            except ValueError as erro:
+                raise ValidationError(f"Colaborador {indice}: {erro}") from erro
 
         codigos.add(codigo)
         foto = None
