@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+from time import time
 from datetime import timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -25,6 +26,7 @@ from django.views.decorators.http import require_GET, require_POST
 from backend.Controller.BaseController import doLog
 from backend.Controller.BaseController import getHashSMX as getHash
 from backend.models import TerminalPonto, TerminalPontoColaborador, TerminalPontoMarcacao
+from backend.terminal_ponto_hermes import CONECTADO, DESCONECTADO, INACESSIVEL, receber_sinal
 
 
 PASTA_PONTO = Path("backend/upload/terminal/ponto")
@@ -121,6 +123,26 @@ def showHash(request):
             or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}):
         return resposta(resultado(404, "Rota de teste indisponível."))
     return JsonResponse({"hash": getHash()})
+
+
+@csrf_exempt
+@require_POST
+def hermesStatus(request):
+    dados, erro = ler_json_autorizado(request)
+    if erro is not None:
+        return erro
+    if not isinstance(dados, dict):
+        return resposta(resultado(400, "Sinal inválido."))
+    uuid, estado, amostra = dados.get("terminal_uuid"), dados.get("estado"), dados.get("amostra")
+    if (not isinstance(uuid, str) or not uuid.strip() or len(uuid) > 128
+            or estado not in (CONECTADO, DESCONECTADO, INACESSIVEL)
+            or type(amostra) is not int or abs(amostra - int(time() // 300)) > 1):
+        return resposta(resultado(400, "Terminal, estado ou horário do sinal inválido."))
+    terminal, erro = buscar_terminal(uuid.strip())
+    if erro is not None:
+        return resposta(erro)
+    receber_sinal(terminal, amostra, estado, django_timezone.now())
+    return resposta(resultado(200, "Sinal recebido."))
 
 
 def ler_json_autorizado(request):

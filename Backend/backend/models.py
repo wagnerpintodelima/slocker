@@ -171,6 +171,31 @@ class TerminalPonto(models.Model):
         db_table = 'terminal_ponto'
 
 
+class TerminalPontoHermes(models.Model):
+    terminal = models.OneToOneField(TerminalPonto, models.DO_NOTHING, db_column='terminal', primary_key=True)
+    ultima_amostra = models.BigIntegerField()
+    ultimo_sinal = models.DateTimeField()
+    ultimo_estado = models.CharField(max_length=24)
+    falhas = models.PositiveIntegerField(default=0)
+    incidente = models.CharField(max_length=24, blank=True, default='')
+    incidente_desde = models.DateTimeField(null=True)
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_hermes'
+
+
+class TerminalPontoHermesEmail(models.Model):
+    id = models.AutoField(primary_key=True)
+    terminal = models.ForeignKey(TerminalPonto, models.DO_NOTHING, db_column='terminal')
+    estado = models.CharField(max_length=24)
+    criado_em = models.DateTimeField()
+    enviado_em = models.DateTimeField(null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_hermes_email'
+
+
 class TerminalPontoColaborador(models.Model):
     id = models.AutoField(primary_key=True)
     client = models.ForeignKey('Client', models.DO_NOTHING, db_column='client')

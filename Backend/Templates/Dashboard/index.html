@@ -14,6 +14,24 @@
   </nav>
 </div><!-- End Page Title -->
 
+{% if request.user.is_staff %}
+<div class="alert alert-warning align-items-center justify-content-between gap-2" id="hermes-aviso" role="status" hidden>
+  <span id="hermes-resumo"></span>
+  <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#hermes-detalhes">Ver detalhes</button>
+</div>
+<div class="modal fade" id="hermes-detalhes" tabindex="-1" aria-labelledby="hermes-titulo" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="hermes-titulo" class="modal-title h5">Alertas do WhatsApp</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <ul class="list-group list-group-flush" id="hermes-lista"></ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <section class="section dashboard">
   <div class="row">
 
@@ -717,6 +735,34 @@
 <script src="{% static 'backend/vendor/echarts/echarts.min.js' %}"></script>
 <script src="{% static 'backend/vendor/simple-datatables/simple-datatables.js' %}"></script>
 <script src="{% static 'backend/vendor/quill/quill.min.js' %}"></script>
+{% if request.user.is_staff %}
+<script>
+  async function consultarHermes() {
+    try {
+      const resposta = await fetch("{% url 'alertasHermesView' %}", {cache: "no-store"});
+      if (!resposta.ok) return;
+      const {alertas} = await resposta.json();
+      const aviso = document.getElementById("hermes-aviso");
+      const lista = document.getElementById("hermes-lista");
+      aviso.hidden = alertas.length === 0;
+      aviso.classList.toggle("d-flex", alertas.length > 0);
+      document.getElementById("hermes-resumo").textContent = alertas.length === 1
+        ? alertas[0].estado : alertas.length + " alertas do WhatsApp";
+      lista.replaceChildren(...alertas.map(item => {
+        const linha = document.createElement("li");
+        linha.className = "list-group-item";
+        linha.textContent = item.terminal + " · " + item.estado + " desde " + item.desde +
+          ". Último sinal do monitor em " + item.ultimo_sinal + ".";
+        return linha;
+      }));
+    } catch (erro) {
+      console.warn("Não foi possível atualizar os alertas do WhatsApp.", erro);
+    }
+  }
+  consultarHermes();
+  setInterval(() => { if (!document.hidden) consultarHermes(); }, 30000);
+</script>
+{% endif %}
 
 
 

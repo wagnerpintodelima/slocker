@@ -3,9 +3,33 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 from backend.models import V2, Sensor, Tela, ViagemInstalacaoKitChild, AtronDevice, AtronDeviceRegister, Log, Call, Tecnico, AuthUser, PosVenda
+from backend.models import TerminalPontoHermes
+from backend.terminal_ponto_hermes import ESTADOS
 from datetime import datetime, timedelta
 import re
+
+
+@login_required
+@require_GET
+@never_cache
+def alertasHermesView(request):
+    if not request.user.is_staff:
+        return JsonResponse({'alertas': []}, status=403)
+    monitores = TerminalPontoHermes.objects.filter(terminal__status=True).exclude(
+        incidente='',
+    ).select_related('terminal').order_by('incidente_desde')
+    return JsonResponse({'alertas': [
+        {
+            'terminal': monitor.terminal.nome,
+            'estado': ESTADOS[monitor.incidente],
+            'desde': monitor.incidente_desde.strftime('%d/%m/%Y às %H:%M'),
+            'ultimo_sinal': monitor.ultimo_sinal.strftime('%d/%m/%Y às %H:%M'),
+        }
+        for monitor in monitores
+    ]})
 
 @login_required
 def indexView(request):
