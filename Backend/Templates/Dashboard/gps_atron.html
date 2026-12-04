@@ -1,0 +1,57 @@
+<section class="dashboard mb-4" id="gps-atron" aria-labelledby="gps-atron-titulo" data-api="{% url 'gpsAtronDashboardView' %}">
+  <h2 class="h4 mb-3" id="gps-atron-titulo">GPS Atron</h2>
+  <div class="row g-3 align-items-start">
+    <div class="col-12 col-lg-6">
+      <section class="card mb-0">
+        <div class="card-body pt-3">
+          <h3 class="h5 mb-3">Último contato estimado</h3>
+          <div class="row row-cols-2 g-2">
+            <div class="col"><button type="button" class="btn btn-outline-primary active w-100 text-start h-100" data-contato="" aria-pressed="true"><strong class="d-block fs-4" id="atron-ativos">—</strong>GPS ativos</button></div>
+            <div class="col"><button type="button" class="btn btn-outline-primary w-100 text-start h-100" data-contato="24h" aria-pressed="false"><strong class="d-block fs-4" id="atron-hoje">—</strong>Vistos em 24 h</button></div>
+            <div class="col"><button type="button" class="btn btn-outline-primary w-100 text-start h-100" data-contato="7d" aria-pressed="false"><strong class="d-block fs-4" id="atron-semana">—</strong>Vistos em 7 dias</button></div>
+            <div class="col"><button type="button" class="btn btn-outline-primary w-100 text-start h-100" data-contato="30d" aria-pressed="false"><strong class="d-block fs-4" id="atron-antigos">—</strong>30+ dias ou sem data</button></div>
+          </div>
+          <p class="small text-muted mt-3 mb-0">A data vem da última atualização do GPS no sistema. Handshakes e edições de cadastro atualizam essa data.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-lg-6">
+      <section class="card mb-0">
+        <div class="card-body pt-3">
+          <div class="d-flex flex-wrap gap-2 align-items-baseline justify-content-between">
+            <h3 class="h5 mb-2">Versões da frota</h3>
+            <span class="badge bg-success" id="atron-publicada" hidden></span>
+          </div>
+          <div id="atron-versoes" aria-label="Quantidade de GPS ativos por versão"></div>
+          <p class="small text-muted mb-0" id="atron-versoes-nota"></p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12">
+      <section class="card mb-0">
+        <div class="card-body pt-3">
+          <div class="d-flex flex-wrap gap-3 align-items-end justify-content-between mb-3">
+            <h3 class="h5 mb-0">GPS cadastrados</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <div><label for="atron-cliente" class="form-label mb-1">Cliente</label><select id="atron-cliente" class="form-select"><option value="">Todos</option><option value="estoque">Estoque</option></select></div>
+              <div><label for="atron-versao" class="form-label mb-1">Versão</label><select id="atron-versao" class="form-select"><option value="">Todas</option></select></div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-2">
+              <thead><tr><th scope="col">GPS</th><th scope="col">Cliente</th><th scope="col">Versão</th><th scope="col">Última atualização</th><th scope="col">Tempo decorrido</th></tr></thead>
+              <tbody id="atron-itens"></tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <p id="atron-status" role="status" class="small text-muted mb-0">Carregando GPS…</p>
+            <div class="btn-group" aria-label="Paginação dos GPS">
+              <button id="atron-anterior" type="button" class="btn btn-sm btn-outline-secondary" disabled>Anterior</button>
+              <button id="atron-proxima" type="button" class="btn btn-sm btn-outline-secondary" disabled>Próxima</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

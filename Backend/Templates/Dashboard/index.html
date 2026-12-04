@@ -776,6 +776,8 @@
   </div>
 </section>
 
+{% if request.user.is_staff %}{% include "Dashboard/gps_atron.html" %}{% endif %}
+
 {% endblock %}
 
 {% block js %}
@@ -784,6 +786,7 @@
 <script src="{% static 'backend/vendor/simple-datatables/simple-datatables.js' %}"></script>
 <script src="{% static 'backend/vendor/quill/quill.min.js' %}"></script>
 {% if request.user.is_staff %}
+{% include "Dashboard/gps_atron_script.html" %}
 {% include "Dashboard/temperatura_script.html" %}
 <script>
   async function consultarHermes() {

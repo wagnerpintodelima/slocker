@@ -2,17 +2,78 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.db.models import Max
+from django.core.paginator import Paginator
+from django.db.models import Count, F, Max, Q
 from django.db.models.functions import TruncHour
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.utils import timezone
 from backend.models import V2, Sensor, Tela, ViagemInstalacaoKitChild, AtronDevice, AtronDeviceRegister, Log, Call, Tecnico, AuthUser, PosVenda
-from backend.models import TerminalPonto, TerminalPontoHermes, TerminalPontoTemperatura
+from backend.models import AtronUpdate, TerminalPonto, TerminalPontoHermes, TerminalPontoTemperatura
 from backend.terminal_ponto_hermes import ESTADOS
 from datetime import datetime, timedelta
 import re
+
+
+@login_required
+@require_GET
+@never_cache
+def gpsAtronDashboardView(request):
+    if not request.user.is_staff:
+        return JsonResponse({'erro': 'Acesso restrito.'}, status=403)
+
+    agora = timezone.now()
+    contatos = {
+        '24h': Q(updated_at__gte=agora - timedelta(hours=24)),
+        '7d': Q(updated_at__gte=agora - timedelta(days=7)),
+        '30d': Q(updated_at__lt=agora - timedelta(days=30)) | Q(updated_at__isnull=True),
+    }
+    contato = request.GET.get('contato', '')
+    cliente = request.GET.get('cliente', '')
+    versao = request.GET.get('versao', '')
+    if (contato and contato not in contatos
+            or cliente and cliente != 'estoque' and not re.fullmatch(r'[0-9]{1,10}', cliente)
+            or len(versao) > 30):
+        return JsonResponse({'erro': 'Filtro inválido.'}, status=400)
+
+    frota = AtronDevice.objects.filter(status=1)
+    totais = frota.aggregate(
+        ativos=Count('pk'), hoje=Count('pk', filter=contatos['24h']),
+        semana=Count('pk', filter=contatos['7d']), antigos=Count('pk', filter=contatos['30d']),
+    )
+    versoes = list(frota.values('version_current').annotate(total=Count('pk')).order_by('-total', 'version_current'))
+    publicada = AtronUpdate.objects.filter(status=1).order_by('-pk').values_list('version_current', flat=True).first()
+    clientes = list(frota.exclude(automation__cliente_auten_id__isnull=True).values(
+        'automation__cliente_auten_id', 'automation__cliente_auten__nome',
+    ).order_by('automation__cliente_auten__nome', 'automation__cliente_auten_id').distinct())
+
+    filtrados = frota
+    if contato:
+        filtrados = filtrados.filter(contatos[contato])
+    if cliente == 'estoque':
+        filtrados = filtrados.filter(automation__cliente_auten_id__isnull=True)
+    elif cliente:
+        filtrados = filtrados.filter(automation__cliente_auten_id=int(cliente))
+    if versao:
+        filtrados = filtrados.filter(version_current=versao)
+    pagina = Paginator(filtrados.order_by(F('updated_at').desc(nulls_last=True), '-pk').values(
+        'id', 'atron_device_register__device_number', 'automation__cliente_auten__nome',
+        'version_current', 'updated_at',
+    ), 15).get_page(request.GET.get('pagina'))
+    itens = [
+        {
+            'gps': item['atron_device_register__device_number'] or '#{}'.format(item['id']),
+            'cliente': item['automation__cliente_auten__nome'] or 'Estoque',
+            'versao': item['version_current'],
+            'ultimo_contato': epoch_milissegundos(item['updated_at']) if item['updated_at'] else None,
+        }
+        for item in pagina
+    ]
+    return JsonResponse({
+        'totais': totais, 'versoes': versoes, 'publicada': publicada, 'clientes': clientes, 'itens': itens,
+        'pagina': pagina.number, 'paginas': pagina.paginator.num_pages, 'total': pagina.paginator.count,
+    })
 
 
 @login_required

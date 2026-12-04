@@ -1,0 +1,121 @@
+<script>
+  (() => {
+    const painel = document.getElementById("gps-atron");
+    const el = id => document.getElementById("atron-" + id);
+    const cliente = el("cliente");
+    const versao = el("versao");
+    const botoes = [...painel.querySelectorAll("[data-contato]")];
+    const numero = new Intl.NumberFormat("pt-BR");
+    const data = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short"
+    });
+    const relativo = new Intl.RelativeTimeFormat("pt-BR", {numeric: "auto"});
+    let contato = "";
+    let pagina = 1;
+    let solicitar;
+    let preparado = false;
+
+    function tempoDesde(instante) {
+      const minutos = Math.max(0, Math.floor((Date.now() - instante) / 60000));
+      if (minutos >= 1440) return relativo.format(-Math.floor(minutos / 1440), "day");
+      if (minutos >= 60) return relativo.format(-Math.floor(minutos / 60), "hour");
+      return relativo.format(-minutos, "minute");
+    }
+
+    function preparar(dados) {
+      for (const [id, valor] of Object.entries(dados.totais)) el(id).textContent = numero.format(valor);
+      for (const item of dados.clientes) {
+        cliente.add(new Option(item.automation__cliente_auten__nome, item.automation__cliente_auten_id));
+      }
+      for (const item of dados.versoes) {
+        if (item.version_current) versao.add(new Option(item.version_current, item.version_current));
+      }
+      if (dados.publicada) {
+        el("publicada").textContent = "Publicada: " + dados.publicada;
+        el("publicada").hidden = false;
+      }
+      const exibidas = dados.versoes.slice(0, 10);
+      const publicada = dados.versoes.find(item => item.version_current === dados.publicada);
+      if (publicada && !exibidas.includes(publicada)) exibidas[exibidas.length - 1] = publicada;
+      el("versoes-nota").textContent = !exibidas.length ? "Nenhuma versão registrada."
+        : dados.versoes.length > exibidas.length ? "Até 10 versões no gráfico. A lista permite filtrar todas." : "";
+      if (!exibidas.length || typeof ApexCharts === "undefined") return;
+      const chart = new ApexCharts(el("versoes"), {
+        chart: {type: "bar", height: Math.max(225, exibidas.length * 27), toolbar: {show: false}, events: {
+          dataPointSelection: (_, __, ponto) => {
+            const registro = exibidas[ponto.dataPointIndex];
+            if (registro?.version_current) {
+              versao.value = registro.version_current;
+              carregar(1);
+            }
+          }
+        }},
+        series: [{name: "GPS ativos", data: exibidas.map(item => ({
+          x: item.version_current || "Sem versão",
+          y: item.total,
+          fillColor: item.version_current === dados.publicada ? "#198754" : "#345c9c"
+        }))}],
+        plotOptions: {bar: {horizontal: true, borderRadius: 4, barHeight: "65%"}},
+        dataLabels: {enabled: false},
+        grid: {borderColor: "#e5ebf4"},
+        xaxis: {decimalsInFloat: 0}
+      });
+      chart.render().catch(() => { el("versoes-nota").textContent = "Não foi possível exibir o gráfico."; });
+    }
+
+    async function carregar(destino = 1) {
+      solicitar?.abort();
+      const controle = new AbortController();
+      solicitar = controle;
+      const url = new URL(painel.dataset.api, location.origin);
+      url.search = new URLSearchParams({contato, cliente: cliente.value, versao: versao.value, pagina: destino});
+      try {
+        const r = await fetch(url, {cache: "no-store", signal: controle.signal});
+        if (!r.ok) throw Error();
+        const dados = await r.json();
+        if (controle.signal.aborted) return;
+        if (!preparado) {
+          preparado = true;
+          preparar(dados);
+        }
+        pagina = dados.pagina;
+        el("itens").replaceChildren(...dados.itens.map(item => {
+          const linha = document.createElement("tr");
+          const valores = [
+            item.gps, item.cliente, item.versao || "—",
+            item.ultimo_contato === null ? "—" : data.format(item.ultimo_contato),
+            item.ultimo_contato === null ? "—" : tempoDesde(item.ultimo_contato)
+          ];
+          valores.forEach((valor, indice) => {
+            const celula = document.createElement("td");
+            if (indice === 0) celula.className = "font-monospace text-break";
+            celula.textContent = valor;
+            linha.append(celula);
+          });
+          return linha;
+        }));
+        el("status").textContent = dados.total
+          ? numero.format(dados.total) + " GPS · Página " + pagina + " de " + dados.paginas
+          : "Nenhum GPS encontrado para estes filtros.";
+        el("anterior").disabled = pagina <= 1;
+        el("proxima").disabled = pagina >= dados.paginas;
+      } catch (erro) {
+        if (erro.name !== "AbortError") el("status").textContent = "Não foi possível carregar os GPS.";
+      }
+    }
+
+    botoes.forEach(botao => botao.addEventListener("click", () => {
+      contato = botao.dataset.contato;
+      botoes.forEach(item => {
+        item.classList.toggle("active", item === botao);
+        item.setAttribute("aria-pressed", String(item === botao));
+      });
+      carregar(1);
+    }));
+    cliente.addEventListener("change", () => carregar(1));
+    versao.addEventListener("change", () => carregar(1));
+    el("anterior").addEventListener("click", () => carregar(pagina - 1));
+    el("proxima").addEventListener("click", () => carregar(pagina + 1));
+    carregar();
+  })();
+</script>
