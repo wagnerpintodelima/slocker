@@ -34,6 +34,23 @@
 
     <!-- Template Main CSS File -->
     <link href="{% static 'backend/css/style.css' %}" rel="stylesheet">        
+    <style>
+        #menu-search-form { position: relative; }
+        .menu-search-trigger { display: none; }
+        #menu-search-results {
+            position: absolute; inset: calc(100% + .35rem) 0 auto; z-index: 1050;
+            max-height: min(55vh, 27rem); overflow: auto; background: white;
+            border: 1px solid #dce6f1; border-radius: .65rem; box-shadow: 0 .45rem 1.4rem #142b4a22;
+            padding: .3rem;
+        }
+        #menu-search-results a { display: block; padding: .5rem .65rem; border-radius: .35rem; }
+        #menu-search-results a:hover, #menu-search-results a[aria-selected="true"] { background: #eaf1fa; }
+        #menu-search-results small { display: block; color: #52657a; }
+        @media (max-width: 1199px) {
+            .menu-search-trigger { display: block; }
+            .header .search-bar { min-width: 0; }
+        }
+    </style>
     
     {% block css %}{% endblock %}
 </head>
@@ -163,20 +180,27 @@
             </button>
         </div><!-- End Logo -->
 
-        <div class="search-bar">
-            <form class="search-form d-flex align-items-center" method="POST" action="#">
-                <input type="text" name="query" placeholder="Procurar" title="Enter search keyword">
-                <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+        <div class="search-bar" id="menu-search-bar">
+            <form class="search-form d-flex align-items-center" id="menu-search-form" role="search">
+                <input type="search" id="menu-search-input" placeholder="Procurar menus" aria-label="Procurar menus"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="menu-search-options" autocomplete="off">
+                <button type="submit" aria-label="Abrir primeiro resultado"><i class="bi bi-search" aria-hidden="true"></i></button>
+                <div id="menu-search-results" hidden>
+                    <div id="menu-search-options" role="listbox" aria-label="Menus encontrados"></div>
+                    <p id="menu-search-empty" class="small text-muted m-1 p-2" role="status" hidden>Nenhum menu encontrado.</p>
+                </div>
             </form>
         </div><!-- End Search Bar -->
 
         <nav class="header-nav ms-auto">
             <ul class="d-flex align-items-center">
 
-                <li class="nav-item d-block d-lg-none">
-                    <a class="nav-link nav-icon search-bar-toggle " href="#">
-                        <i class="bi bi-search"></i>
-                    </a>
+                <li class="nav-item menu-search-trigger">
+                    <button type="button" class="nav-link nav-icon bg-transparent border-0" id="menu-search-toggle"
+                            aria-label="Mostrar busca de menus" aria-controls="menu-search-bar" aria-expanded="false">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                    </button>
                 </li><!-- End Search Icon-->
 
                 <li class="nav-item dropdown">
@@ -661,6 +685,7 @@
               
 		});
 	</script>
+    {% include "menu_search_script.html" %}
     {% block js %}{% endblock %}
 </body>
 </html>

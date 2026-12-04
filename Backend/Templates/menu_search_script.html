@@ -1,0 +1,115 @@
+<script>
+  (() => {
+    const entrada = document.getElementById("menu-search-input");
+    const formulario = document.getElementById("menu-search-form");
+    const resultados = document.getElementById("menu-search-results");
+    const opcoes = document.getElementById("menu-search-options");
+    const vazio = document.getElementById("menu-search-empty");
+    const barra = document.getElementById("menu-search-bar");
+    const botao = document.getElementById("menu-search-toggle");
+    const normalizar = texto => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const texto = link => link.textContent.trim().replace(/\s+/g, " ");
+    const menus = [];
+    const registrados = new Set();
+
+    for (const link of document.querySelectorAll("#sidebar-nav a[href]")) {
+      const href = link.getAttribute("href").trim();
+      if (!href || href.startsWith("#") || link.dataset.bsToggle) continue;
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) continue;
+      const nome = texto(link);
+      if (!nome || registrados.has(url.href)) continue;
+      registrados.add(url.href);
+      const grupos = [];
+      for (let grupo = link.closest(".nav-content"); grupo; grupo = grupo.parentElement.closest(".nav-content")) {
+        const pai = grupo.parentElement.querySelector(":scope > a");
+        if (pai) grupos.unshift(texto(pai));
+      }
+      menus.push({nome, grupos: grupos.join(" › "), url: url.href,
+        nomeNormalizado: normalizar(nome), busca: normalizar(grupos.join(" ") + " " + nome)});
+    }
+
+    let selecionado = -1;
+    function selecionar(indice) {
+      selecionado = indice;
+      Array.from(opcoes.children).forEach((opcao, i) => opcao.setAttribute("aria-selected", String(i === indice)));
+      const opcao = opcoes.children[indice];
+      if (opcao) {
+        entrada.setAttribute("aria-activedescendant", opcao.id);
+        opcao.scrollIntoView({block: "nearest"});
+      } else {
+        entrada.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function fechar() {
+      resultados.hidden = true;
+      entrada.setAttribute("aria-expanded", "false");
+      selecionar(-1);
+    }
+
+    function buscar() {
+      const termo = normalizar(entrada.value);
+      if (!termo) return fechar();
+      const palavras = termo.split(/\s+/);
+      const encontrados = menus.filter(menu => palavras.every(palavra => menu.busca.includes(palavra)));
+      function relevancia(menu) {
+        if (menu.nomeNormalizado === termo) return 0;
+        if (menu.nomeNormalizado.startsWith(termo)) return 1;
+        return menu.nomeNormalizado.includes(termo) ? 2 : 3;
+      }
+      encontrados.sort((a, b) => relevancia(a) - relevancia(b) || a.nome.localeCompare(b.nome, "pt-BR"));
+      opcoes.replaceChildren(...encontrados.slice(0, 10).map((menu, i) => {
+        const link = document.createElement("a");
+        link.id = "menu-search-option-" + i;
+        link.href = menu.url;
+        link.tabIndex = -1;
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+        link.textContent = menu.nome;
+        if (menu.grupos) {
+          const contexto = document.createElement("small");
+          contexto.textContent = menu.grupos;
+          link.append(contexto);
+        }
+        return link;
+      }));
+      resultados.hidden = false;
+      vazio.hidden = encontrados.length > 0;
+      entrada.setAttribute("aria-expanded", "true");
+      selecionar(-1);
+    }
+
+    entrada.addEventListener("input", buscar);
+    entrada.addEventListener("focus", buscar);
+    entrada.addEventListener("keydown", evento => {
+      if (evento.key === "Escape" || evento.key === "Tab") {
+        if (evento.key === "Escape" && !resultados.hidden) evento.preventDefault();
+        fechar();
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp"].includes(evento.key)) return;
+      if (resultados.hidden) buscar();
+      const total = opcoes.children.length;
+      if (!total || resultados.hidden) return;
+      evento.preventDefault();
+      const passo = evento.key === "ArrowDown" ? 1 : -1;
+      selecionar(selecionado < 0 ? (passo > 0 ? 0 : total - 1) : (selecionado + passo + total) % total);
+    });
+    formulario.addEventListener("submit", evento => {
+      evento.preventDefault();
+      if (resultados.hidden) buscar();
+      const opcao = opcoes.children[Math.max(0, selecionado)];
+      if (!resultados.hidden && opcao) location.assign(opcao.href);
+    });
+    document.addEventListener("pointerdown", evento => {
+      if (!barra.contains(evento.target) && !botao.contains(evento.target)) fechar();
+    });
+    botao.addEventListener("click", () => {
+      const aberta = barra.classList.toggle("search-bar-show");
+      botao.setAttribute("aria-expanded", String(aberta));
+      if (aberta) entrada.focus();
+      else fechar();
+    });
+  })();
+</script>
