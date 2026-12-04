@@ -3,6 +3,16 @@
 
 {% block title %}Página Inicial - Dashboards{% endblock %}
 
+{% block css %}
+{{ block.super }}
+<style>
+  .temperatura-card { border-top: 3px solid #0f766e; }
+  .temperatura-indicador { min-width: 8rem; background: #f1f8f7; border-radius: .65rem; padding: .65rem .9rem; }
+  .temperatura-indicador strong { color: #115e59; display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  #temperatura-terminal { width: min(100%, 20rem); }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="pagetitle">
   <h1>Dashboard</h1>
@@ -30,6 +40,27 @@
     </div>
   </div>
 </div>
+{% endif %}
+
+{% if request.user.is_staff %}
+<section class="card temperatura-card" aria-labelledby="temperatura-titulo"
+         id="temperatura-painel" data-api="{% url 'temperaturasTerminaisView' %}">
+  <div class="card-body pt-3">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="h5 mb-1" id="temperatura-titulo">Temperatura da Raspberry</h2>
+        <span class="small text-muted">Últimas 24 horas · horário de Brasília</span>
+      </div>
+      <select id="temperatura-terminal" class="form-select" aria-label="Terminal de ponto" hidden></select>
+    </div>
+    <div class="flex-wrap gap-2 mb-2" id="temperatura-indicadores" hidden>
+      <div class="temperatura-indicador"><span class="small text-muted">Última leitura</span><strong id="temperatura-atual">—</strong></div>
+      <div class="temperatura-indicador"><span class="small text-muted">Máxima em 24 h</span><strong id="temperatura-maxima">—</strong></div>
+    </div>
+    <p class="text-muted small mb-2" id="temperatura-status" role="status">Carregando leituras…</p>
+    <div id="temperatura-grafico" aria-label="Evolução da temperatura da CPU em graus Celsius"></div>
+  </div>
+</section>
 {% endif %}
 
 <section class="section dashboard">
@@ -736,6 +767,7 @@
 <script src="{% static 'backend/vendor/simple-datatables/simple-datatables.js' %}"></script>
 <script src="{% static 'backend/vendor/quill/quill.min.js' %}"></script>
 {% if request.user.is_staff %}
+{% include "Dashboard/temperatura_script.html" %}
 <script>
   async function consultarHermes() {
     try {

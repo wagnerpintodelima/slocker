@@ -5,11 +5,49 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
+from django.utils import timezone
 from backend.models import V2, Sensor, Tela, ViagemInstalacaoKitChild, AtronDevice, AtronDeviceRegister, Log, Call, Tecnico, AuthUser, PosVenda
-from backend.models import TerminalPontoHermes
+from backend.models import TerminalPonto, TerminalPontoHermes, TerminalPontoTemperatura
 from backend.terminal_ponto_hermes import ESTADOS
 from datetime import datetime, timedelta
 import re
+
+
+@login_required
+@require_GET
+@never_cache
+def temperaturasTerminaisView(request):
+    if not request.user.is_staff:
+        return JsonResponse({'erro': 'Acesso restrito.'}, status=403)
+    terminais = list(TerminalPonto.objects.filter(
+        status=True, pk__in=TerminalPontoTemperatura.objects.values('terminal_id'),
+    ).order_by('nome', 'pk').values('id', 'nome', 'client__razao_social'))
+    selecionado = request.GET.get('terminal')
+    if selecionado is None:
+        selecionado = terminais[0]['id'] if terminais else None
+    else:
+        selecionado = next((item['id'] for item in terminais if str(item['id']) == selecionado), None)
+        if selecionado is None:
+            return JsonResponse({'erro': 'Terminal não encontrado.'}, status=404)
+    dados = {'terminais': terminais, 'terminal': selecionado, 'leituras': [], 'ultima': None}
+    if selecionado is None:
+        return JsonResponse(dados)
+
+    leituras = TerminalPontoTemperatura.objects.filter(terminal_id=selecionado)
+    agora = timezone.now()
+    atual = leituras.order_by('-medido_em').values_list('medido_em', 'temperatura_millic').first()
+    if atual:
+        dados['ultima'] = {'x': epoch_milissegundos(atual[0]), 'y': atual[1] / 1000}
+    anterior = None
+    for amostra, medido_em, valor in leituras.filter(
+        medido_em__range=(agora - timedelta(hours=24), agora),
+    ).order_by('medido_em').values_list('amostra', 'medido_em', 'temperatura_millic'):
+        instante = epoch_milissegundos(medido_em)
+        if anterior is not None and amostra > anterior + 1:
+            dados['leituras'].append({'x': instante - 300000, 'y': None})
+        dados['leituras'].append({'x': instante, 'y': valor / 1000})
+        anterior = amostra
+    return JsonResponse(dados)
 
 
 @login_required
@@ -134,3 +172,9 @@ def mapaAgroLineDevicesAction(request):
         'skipped': skipped,
         'devices': devices,
     })
+
+
+def epoch_milissegundos(instante):
+    if timezone.is_naive(instante):
+        instante = timezone.make_aware(instante)
+    return int(instante.timestamp() * 1000)

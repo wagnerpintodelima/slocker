@@ -1,0 +1,78 @@
+<script>
+  (() => {
+    const painel = document.getElementById("temperatura-painel");
+    const seletor = document.getElementById("temperatura-terminal");
+    const grafico = document.getElementById("temperatura-grafico");
+    const status = document.getElementById("temperatura-status");
+    const atual = document.getElementById("temperatura-atual");
+    const maxima = document.getElementById("temperatura-maxima");
+    const horario = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit"
+    });
+    const dataHora = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+    const numero = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    const celsius = valor => numero.format(valor) + " °C";
+    let chart;
+    let solicitacao;
+
+    async function atualizarTemperatura(terminal = seletor.value) {
+      solicitacao?.abort();
+      const controle = new AbortController();
+      solicitacao = controle;
+      const url = new URL(painel.dataset.api, location.origin);
+      if (terminal) url.searchParams.set("terminal", terminal);
+
+      try {
+        const r = await fetch(url, {cache: "no-store", signal: controle.signal});
+        if (!r.ok) throw new Error("Falha na consulta");
+        const dados = await r.json();
+        if (controle.signal.aborted) return;
+        seletor.replaceChildren(...dados.terminais.map(item => new Option(
+          item.nome + " · " + item.client__razao_social, item.id
+        )));
+        if (dados.terminal !== null) seletor.value = dados.terminal;
+        seletor.hidden = dados.terminais.length < 2;
+        const indicadores = document.getElementById("temperatura-indicadores");
+        indicadores.hidden = !dados.ultima;
+        indicadores.classList.toggle("d-flex", Boolean(dados.ultima));
+        atual.textContent = dados.ultima ? celsius(dados.ultima.y) : "—";
+        const pontos = dados.leituras.filter(item => item.y !== null);
+        maxima.textContent = pontos.length ? celsius(Math.max(...pontos.map(item => item.y))) : "—";
+        status.textContent = pontos.length
+          ? "Última leitura em " + dataHora.format(dados.ultima.x)
+          : "Nenhuma leitura nas últimas 24 horas.";
+        if (dados.ultima && !pontos.length) {
+          status.textContent += " A última disponível é de " + dataHora.format(dados.ultima.x) + ".";
+        }
+        grafico.hidden = !pontos.length;
+        if (!pontos.length) return;
+        const series = [{name: "Temperatura da CPU", data: dados.leituras}];
+        if (chart) {
+          await chart.updateSeries(series, false);
+          return;
+        }
+        chart = new ApexCharts(grafico, {
+          chart: {type: "area", height: 275, toolbar: {show: false}, zoom: {enabled: false}},
+          series,
+          colors: ["#0f766e"],
+          stroke: {curve: "straight", width: 2.5},
+          fill: {type: "gradient", gradient: {opacityFrom: 0.33, opacityTo: 0.05}},
+          dataLabels: {enabled: false},
+          grid: {borderColor: "#dce8e6", strokeDashArray: 4},
+          markers: {size: 2, hover: {size: 5}},
+          xaxis: {type: "datetime", labels: {formatter: (_, instante) => horario.format(instante)}},
+          yaxis: {labels: {formatter: valor => Math.round(valor) + " °C"}},
+          tooltip: {x: {formatter: instante => dataHora.format(instante)}, y: {formatter: celsius}}
+        });
+        await chart.render();
+      } catch (erro) {
+        if (erro.name !== "AbortError") status.textContent = "Não foi possível atualizar as leituras.";
+      }
+    }
+    seletor.addEventListener("change", () => atualizarTemperatura());
+    atualizarTemperatura();
+    setInterval(() => { if (!document.hidden) atualizarTemperatura(); }, 60000);
+  })();
+</script>
