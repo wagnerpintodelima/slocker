@@ -10,6 +10,12 @@
   .temperatura-indicador { min-width: 8rem; background: #f1f8f7; border-radius: .65rem; padding: .65rem .9rem; }
   .temperatura-indicador strong { color: #115e59; display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
   #temperatura-terminal { width: min(100%, 20rem); }
+  .temperatura-visual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .temperatura-periodos { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; }
+  @media (max-width: 575px) {
+    .temperatura-visual { display: flex; flex-direction: column-reverse; }
+    .temperatura-periodos .list-group { flex-direction: row; flex-wrap: wrap; gap: .25rem; }
+  }
 </style>
 {% endblock %}
 
@@ -51,17 +57,27 @@
   <div class="card-body pt-3">
     <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
       <div>
-        <h2 class="h5 mb-1" id="temperatura-titulo">Temperatura da Raspberry</h2>
-        <span class="small text-muted">Últimas 24 horas · horário de Brasília</span>
+        <h2 class="h5 mb-1" id="temperatura-titulo">Temperatura Servidor Hermes</h2>
+        <span class="small text-muted" id="temperatura-legenda">Leituras da CPU · horário de Brasília</span>
       </div>
       <select id="temperatura-terminal" class="form-select" aria-label="Terminal de ponto" hidden></select>
     </div>
     <div class="flex-wrap gap-2 mb-2" id="temperatura-indicadores" hidden>
       <div class="temperatura-indicador"><span class="small text-muted">Última leitura</span><strong id="temperatura-atual">—</strong></div>
-      <div class="temperatura-indicador"><span class="small text-muted">Máxima em 24 h</span><strong id="temperatura-maxima">—</strong></div>
+      <div class="temperatura-indicador"><span class="small text-muted">Máxima no período</span><strong id="temperatura-maxima">—</strong></div>
     </div>
     <p class="text-muted small mb-2" id="temperatura-status" role="status">Carregando leituras…</p>
-    <div id="temperatura-grafico" aria-label="Evolução da temperatura da CPU em graus Celsius"></div>
+    <div class="temperatura-visual">
+      <div id="temperatura-grafico" aria-label="Evolução da temperatura da CPU em graus Celsius"></div>
+      <fieldset class="temperatura-periodos">
+        <legend class="small fw-semibold">Período</legend>
+        <div class="list-group">
+          <button class="list-group-item list-group-item-action active" type="button" data-periodo="24h" aria-pressed="true">Últimas 24 h</button>
+          <button class="list-group-item list-group-item-action" type="button" data-periodo="7d" aria-pressed="false">Última semana</button>
+          <button class="list-group-item list-group-item-action" type="button" data-periodo="30d" aria-pressed="false">Último mês</button>
+        </div>
+      </fieldset>
+    </div>
   </div>
 </section>
 </div>

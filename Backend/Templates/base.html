@@ -43,7 +43,24 @@
     (() => {
         const desktop = window.matchMedia("(min-width: 1200px)");
         document.body.classList.toggle("toggle-sidebar", desktop.matches);
-        desktop.addEventListener("change", () => document.body.classList.toggle("toggle-sidebar"));
+        document.addEventListener("DOMContentLoaded", () => {
+            const botao = document.getElementById("menu-lateral-controle");
+            function atualizarAcessibilidade() {
+                const alternado = document.body.classList.contains("toggle-sidebar");
+                const aberto = desktop.matches ? !alternado : alternado;
+                botao.setAttribute("aria-expanded", String(aberto));
+                botao.setAttribute("aria-label", aberto ? "Fechar menu lateral" : "Abrir menu lateral");
+            }
+            botao.addEventListener("click", () => {
+                document.body.classList.toggle("toggle-sidebar");
+                atualizarAcessibilidade();
+            });
+            desktop.addEventListener("change", () => {
+                document.body.classList.toggle("toggle-sidebar");
+                atualizarAcessibilidade();
+            });
+            atualizarAcessibilidade();
+        });
     })();
 </script>
 <div id="appBase">    
@@ -140,7 +157,10 @@
                     SMAINEX                    
                 </span>
             </a>
-            <i class="bi bi-list toggle-sidebar-btn"></i>
+            <button type="button" id="menu-lateral-controle" class="btn border-0 bg-transparent text-primary fs-2 p-1"
+                    aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menu lateral">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
         </div><!-- End Logo -->
 
         <div class="search-bar">

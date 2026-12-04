@@ -6,22 +6,29 @@
     const status = document.getElementById("temperatura-status");
     const atual = document.getElementById("temperatura-atual");
     const maxima = document.getElementById("temperatura-maxima");
+    const legenda = document.getElementById("temperatura-legenda");
+    const botoes = [...painel.querySelectorAll("[data-periodo]")];
     const horario = new Intl.DateTimeFormat("pt-BR", {
       timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit"
     });
     const dataHora = new Intl.DateTimeFormat("pt-BR", {
       timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
     });
+    const diaMes = new Intl.DateTimeFormat("pt-BR", {timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit"});
     const numero = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
     const celsius = valor => numero.format(valor) + " °C";
     let chart;
     let solicitacao;
+    let periodo = "24h";
+    let periodoRenderizado = "24h";
 
     async function atualizarTemperatura(terminal = seletor.value) {
       solicitacao?.abort();
       const controle = new AbortController();
       solicitacao = controle;
       const url = new URL(painel.dataset.api, location.origin);
+      const solicitado = periodo;
+      url.searchParams.set("periodo", solicitado);
       if (terminal) url.searchParams.set("terminal", terminal);
 
       try {
@@ -29,6 +36,10 @@
         if (!r.ok) throw new Error("Falha na consulta");
         const dados = await r.json();
         if (controle.signal.aborted) return;
+        periodoRenderizado = solicitado;
+        legenda.textContent = dados.agrupamento === "maxima_horaria"
+          ? "Máxima por hora · horário de Brasília"
+          : "Leituras da CPU · horário de Brasília";
         seletor.replaceChildren(...dados.terminais.map(item => new Option(
           item.nome + " · " + item.client__razao_social, item.id
         )));
@@ -42,13 +53,16 @@
         maxima.textContent = pontos.length ? celsius(Math.max(...pontos.map(item => item.y))) : "—";
         status.textContent = pontos.length
           ? "Última leitura em " + dataHora.format(dados.ultima.x)
-          : "Nenhuma leitura nas últimas 24 horas.";
+          : "Nenhuma leitura no período selecionado.";
         if (dados.ultima && !pontos.length) {
           status.textContent += " A última disponível é de " + dataHora.format(dados.ultima.x) + ".";
         }
         grafico.hidden = !pontos.length;
         if (!pontos.length) return;
-        const series = [{name: "Temperatura da CPU", data: dados.leituras}];
+        const series = [{
+          name: dados.agrupamento === "maxima_horaria" ? "Máxima por hora" : "Temperatura da CPU",
+          data: dados.leituras
+        }];
         if (chart) {
           await chart.updateSeries(series, false);
           return;
@@ -62,7 +76,8 @@
           dataLabels: {enabled: false},
           grid: {borderColor: "#dce8e6", strokeDashArray: 4},
           markers: {size: 2, hover: {size: 5}},
-          xaxis: {type: "datetime", labels: {formatter: (_, instante) => horario.format(instante)}},
+          xaxis: {type: "datetime", labels: {formatter: (_, instante) =>
+            (periodoRenderizado === "24h" ? horario : diaMes).format(instante)}},
           yaxis: {labels: {formatter: valor => Math.round(valor) + " °C"}},
           tooltip: {x: {formatter: instante => dataHora.format(instante)}, y: {formatter: celsius}}
         });
@@ -71,6 +86,14 @@
         if (erro.name !== "AbortError") status.textContent = "Não foi possível atualizar as leituras.";
       }
     }
+    botoes.forEach(botao => botao.addEventListener("click", () => {
+      periodo = botao.dataset.periodo;
+      botoes.forEach(item => {
+        item.classList.toggle("active", item === botao);
+        item.setAttribute("aria-pressed", String(item === botao));
+      });
+      atualizarTemperatura();
+    }));
     seletor.addEventListener("change", () => atualizarTemperatura());
     atualizarTemperatura();
     setInterval(() => { if (!document.hidden) atualizarTemperatura(); }, 60000);

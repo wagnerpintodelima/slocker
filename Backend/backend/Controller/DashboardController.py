@@ -2,6 +2,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.db.models import Max
+from django.db.models.functions import TruncHour
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -19,6 +21,10 @@ import re
 def temperaturasTerminaisView(request):
     if not request.user.is_staff:
         return JsonResponse({'erro': 'Acesso restrito.'}, status=403)
+    periodo = request.GET.get('periodo', '24h')
+    janelas = {'24h': 24, '7d': 7 * 24, '30d': 30 * 24}
+    if periodo not in janelas:
+        return JsonResponse({'erro': 'Período inválido.'}, status=400)
     terminais = list(TerminalPonto.objects.filter(
         status=True, pk__in=TerminalPontoTemperatura.objects.values('terminal_id'),
     ).order_by('nome', 'pk').values('id', 'nome', 'client__razao_social'))
@@ -29,7 +35,10 @@ def temperaturasTerminaisView(request):
         selecionado = next((item['id'] for item in terminais if str(item['id']) == selecionado), None)
         if selecionado is None:
             return JsonResponse({'erro': 'Terminal não encontrado.'}, status=404)
-    dados = {'terminais': terminais, 'terminal': selecionado, 'leituras': [], 'ultima': None}
+    dados = {
+        'terminais': terminais, 'terminal': selecionado, 'leituras': [], 'ultima': None,
+        'agrupamento': 'leituras' if periodo == '24h' else 'maxima_horaria',
+    }
     if selecionado is None:
         return JsonResponse(dados)
 
@@ -38,15 +47,22 @@ def temperaturasTerminaisView(request):
     atual = leituras.order_by('-medido_em').values_list('medido_em', 'temperatura_millic').first()
     if atual:
         dados['ultima'] = {'x': epoch_milissegundos(atual[0]), 'y': atual[1] / 1000}
+    no_periodo = leituras.filter(medido_em__range=(agora - timedelta(hours=janelas[periodo]), agora))
+    if periodo == '24h':
+        pontos = no_periodo.order_by('medido_em').values_list('medido_em', 'temperatura_millic')
+        intervalo = 300000
+    else:
+        pontos = no_periodo.annotate(hora=TruncHour('medido_em')).values('hora').annotate(
+            maxima=Max('temperatura_millic'),
+        ).order_by('hora').values_list('hora', 'maxima')
+        intervalo = 3600000
     anterior = None
-    for amostra, medido_em, valor in leituras.filter(
-        medido_em__range=(agora - timedelta(hours=24), agora),
-    ).order_by('medido_em').values_list('amostra', 'medido_em', 'temperatura_millic'):
+    for medido_em, valor in pontos:
         instante = epoch_milissegundos(medido_em)
-        if anterior is not None and amostra > anterior + 1:
-            dados['leituras'].append({'x': instante - 300000, 'y': None})
+        if anterior is not None and instante - anterior > intervalo * 1.5:
+            dados['leituras'].append({'x': anterior + intervalo, 'y': None})
         dados['leituras'].append({'x': instante, 'y': valor / 1000})
-        anterior = amostra
+        anterior = instante
     return JsonResponse(dados)
 
 
