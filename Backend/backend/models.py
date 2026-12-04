@@ -171,6 +171,19 @@ class TerminalPonto(models.Model):
         db_table = 'terminal_ponto'
 
 
+class TerminalPontoTemperatura(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    terminal = models.ForeignKey(TerminalPonto, models.DO_NOTHING, db_column='terminal')
+    amostra = models.BigIntegerField()
+    medido_em = models.DateTimeField()
+    temperatura_millic = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'terminal_ponto_temperatura'
+        unique_together = (('terminal', 'amostra'),)
+
+
 class TerminalPontoHermes(models.Model):
     terminal = models.OneToOneField(TerminalPonto, models.DO_NOTHING, db_column='terminal', primary_key=True)
     ultima_amostra = models.BigIntegerField()

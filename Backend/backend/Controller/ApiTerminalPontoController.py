@@ -5,7 +5,7 @@ import logging
 import os
 import re
 from time import time
-from datetime import timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID
@@ -25,7 +25,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from backend.Controller.BaseController import doLog
 from backend.Controller.BaseController import getHashSMX as getHash
-from backend.models import TerminalPonto, TerminalPontoColaborador, TerminalPontoMarcacao
+from backend.models import TerminalPonto, TerminalPontoColaborador, TerminalPontoMarcacao, TerminalPontoTemperatura
 from backend.terminal_ponto_hermes import CONECTADO, DESCONECTADO, INACESSIVEL, receber_sinal
 
 
@@ -141,8 +141,37 @@ def hermesStatus(request):
     terminal, erro = buscar_terminal(uuid.strip())
     if erro is not None:
         return resposta(erro)
-    receber_sinal(terminal, amostra, estado, django_timezone.now())
-    return resposta(resultado(200, "Sinal recebido."))
+    try:
+        temperaturas = validar_temperaturas(terminal, dados.get("temperaturas", []))
+    except ValidationError as exc:
+        return resposta(resultado(400, exc.messages[0]))
+    with transaction.atomic():
+        receber_sinal(terminal, amostra, estado, django_timezone.now())
+        if temperaturas:
+            TerminalPontoTemperatura.objects.bulk_create(temperaturas, ignore_conflicts=True)
+    return resposta(resultado(200, "Sinal recebido.", temperaturas_recebidas=len(temperaturas)))
+
+
+def validar_temperaturas(terminal, dados):
+    if not isinstance(dados, list) or len(dados) > 288:
+        raise ValidationError("Envie até 288 leituras de temperatura.")
+    agora = int(time())
+    leituras = []
+    for item in dados:
+        if not isinstance(item, dict):
+            raise ValidationError("Leitura de temperatura inválida.")
+        instante, temperatura = item.get("medido_em_utc"), item.get("temperatura_millic")
+        if (type(instante) is not int or not 1577836800 <= instante <= agora + 300
+                or type(temperatura) is not int or not -40000 <= temperatura <= 150000):
+            raise ValidationError("Horário ou valor de temperatura inválido.")
+        medido_em = datetime.fromtimestamp(instante, timezone.utc)
+        if not settings.USE_TZ:
+            medido_em = django_timezone.make_naive(medido_em)
+        leituras.append(TerminalPontoTemperatura(
+            terminal=terminal, amostra=instante // 300, medido_em=medido_em,
+            temperatura_millic=temperatura,
+        ))
+    return leituras
 
 
 def ler_json_autorizado(request):
