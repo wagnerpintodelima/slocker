@@ -1,8 +1,18 @@
-<section id="gps-atron" aria-labelledby="gps-atron-titulo" data-api="{% url 'gpsAtronDashboardView' %}">
-  <h2 class="h5 mb-3" id="gps-atron-titulo">GPS Atron</h2>
+<div id="gps-atron" data-api="{% url 'gpsAtronDashboardView' %}">
   <section class="card">
     <div class="card-body pt-3">
-      <h3 class="h5 mb-3">Último contato estimado</h3>
+      <div class="d-flex flex-wrap gap-2 align-items-baseline justify-content-between">
+        <h2 class="h5 mb-2">Versões da frota</h2>
+        <span class="badge bg-success" id="atron-publicada" hidden></span>
+      </div>
+      <div id="atron-versoes" aria-label="Quantidade de GPS ativos por versão"></div>
+      <p class="small text-muted mb-0" id="atron-versoes-nota" role="status">Carregando versões…</p>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="gps-atron-titulo">
+    <div class="card-body pt-3">
+      <h2 class="h5 mb-1" id="gps-atron-titulo">GPS AgroLine</h2>
+      <p class="small text-muted mb-3">Último contato estimado</p>
       <div class="row row-cols-2 g-2">
         <div class="col"><div class="bg-light border rounded p-2 h-100"><strong class="d-block fs-4" id="atron-ativos">—</strong>GPS ativos</div></div>
         <div class="col"><div class="bg-light border rounded p-2 h-100"><strong class="d-block fs-4" id="atron-hoje">—</strong>Vistos em 24 h</div></div>
@@ -12,14 +22,4 @@
       <p class="small text-muted mt-3 mb-0">Handshakes e edições de cadastro atualizam a data usada neste resumo.</p>
     </div>
   </section>
-  <section class="card">
-    <div class="card-body pt-3">
-      <div class="d-flex flex-wrap gap-2 align-items-baseline justify-content-between">
-        <h3 class="h5 mb-2">Versões da frota</h3>
-        <span class="badge bg-success" id="atron-publicada" hidden></span>
-      </div>
-      <div id="atron-versoes" aria-label="Quantidade de GPS ativos por versão"></div>
-      <p class="small text-muted mb-0" id="atron-versoes-nota" role="status">Carregando versões…</p>
-    </div>
-  </section>
-</section>
+</div>

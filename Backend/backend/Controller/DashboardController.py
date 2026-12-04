@@ -120,7 +120,7 @@ def indexView(request):
     tela_reserva_tecnico = ViagemInstalacaoKitChild.objects.filter(tela__isnull=False, status=0).count()
     sensores_reserva_tecnico = ViagemInstalacaoKitChild.objects.filter(sensor__isnull=False, status=0).count()
     
-    logs = Log.objects.all().order_by('-id')[:30]  # Pega os 10 primeiros, ordenados pelo ID descrescente
+    logs = Log.objects.order_by('-id')[:60]
     
     posvendas_atrasadas = PosVenda.objects.filter(data_programada_ligacao__lt=datetime.now(), status=0)            
     
