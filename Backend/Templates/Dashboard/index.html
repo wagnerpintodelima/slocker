@@ -80,6 +80,7 @@
     </div>
   </div>
 </section>
+{% include "Dashboard/gps_atron.html" %}
 </div>
 {% endif %}
 
@@ -775,8 +776,6 @@
 
   </div>
 </section>
-
-{% if request.user.is_staff %}{% include "Dashboard/gps_atron.html" %}{% endif %}
 
 {% endblock %}
 
