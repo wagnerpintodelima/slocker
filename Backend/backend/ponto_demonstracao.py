@@ -8,7 +8,7 @@ from backend.models import Client
 
 
 GRUPO = 'Cartão Ponto - Demonstração'
-EMPRESA = 'Empresa Demonstração Ponto'
+EMPRESA_ID = 14  # Smainex LTDA
 INICIO = 'TerminalPontoColaboradorIndexView'
 ROTAS = frozenset({
     INICIO, 'TerminalPontoColaboradorNewView', 'TerminalPontoColaboradorEditView',
@@ -39,8 +39,8 @@ class PontoDemonstracaoMiddleware:
         if rota not in ROTAS and rota not in {'indexView', 'rootRedirect', 'loginView'}:
             raise PermissionDenied
         try:
-            empresa = Client.objects.only('id').get(razao_social=EMPRESA, nome_fantasia=EMPRESA, status=True)
-        except (Client.DoesNotExist, Client.MultipleObjectsReturned):
+            empresa = Client.objects.only('id').get(pk=EMPRESA_ID, status=True)
+        except Client.DoesNotExist:
             raise PermissionDenied
         request.ponto_demonstracao_empresa = empresa.pk
         if rota in {'indexView', 'rootRedirect', 'loginView'}:
