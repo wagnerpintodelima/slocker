@@ -100,6 +100,7 @@
     <!-- ======= Header ======= -->
     <header id="header" class="header fixed-top d-flex align-items-center no-print">
 
+        {% if not request.ponto_demonstracao %}
         <div class="modal" tabindex="-1" id="modalCall">
 
             <input type="hidden" value="{% url 'CallGetData' %}" id="CallGetData">
@@ -166,6 +167,7 @@
             </div>
         </div>
 
+        {% endif %}
         <div class="d-flex align-items-center justify-content-between">
             <a href="{% url 'indexView' %}" class="logo d-flex align-items-center">
                 <img src="{% static 'backend/img/logo_smainex.png' %}" alt="Logo da Empresa Smainex" width="50px">                
@@ -203,6 +205,9 @@
                     </button>
                 </li><!-- End Search Icon-->
 
+                {% if request.ponto_demonstracao %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'pontoDemonstracaoLogout' %}">Sair</a></li>
+                {% else %}
                 <li class="nav-item dropdown">
 
                     {% if request.user.is_superuser or request.user.id == 7 or request.user.id == 5 %}
@@ -318,6 +323,7 @@
 
                     </ul><!-- End Profile Dropdown Items -->
                 </li><!-- End Profile Nav -->
+                {% endif %}
 
             </ul>
         </nav><!-- End Icons Navigation -->
@@ -328,7 +334,9 @@
     <aside id="sidebar" class="sidebar">
 
         <ul class="sidebar-nav" id="sidebar-nav">
-
+            {% if request.ponto_demonstracao %}
+            {% include "TerminalPonto/menu_demonstracao.html" %}
+            {% else %}
             <li class="nav-item">
 
                 <a class="nav-link collapsed" href="{% url 'mapaAgroLineView' %}">
@@ -589,6 +597,7 @@
 
 
 
+            {% endif %}
         </ul>
 
     </aside><!-- End Sidebar-->

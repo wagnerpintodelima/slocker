@@ -5,7 +5,7 @@
   <div class="pagetitle">
     <h1>{{ titulo }}</h1>
     <nav><ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{% url rota_filtro %}">Empresas</a></li>
+      {% if not request.ponto_demonstracao %}<li class="breadcrumb-item"><a href="{% url rota_filtro %}">Empresas</a></li>{% endif %}
       <li class="breadcrumb-item active">{{ empresa.razao_social }}</li>
     </ol></nav>
   </div>
@@ -13,7 +13,7 @@
     <div class="card-body pt-3">
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">{{ empresa.razao_social }}</h2>
-        <a class="btn btn-outline-secondary" href="{% url rota_filtro %}">Trocar empresa</a>
+        {% if not request.ponto_demonstracao %}<a class="btn btn-outline-secondary" href="{% url rota_filtro %}">Trocar empresa</a>{% endif %}
       </div>
       <form method="get" class="row g-3">
         <input type="hidden" name="client" value="{{ empresa.pk }}">

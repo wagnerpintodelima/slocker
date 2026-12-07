@@ -1,0 +1,7 @@
+<li class="nav-heading">Cartão Ponto</li>
+<li class="nav-item"><a class="nav-link" href="{% url 'TerminalPontoColaboradorIndexView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-people"></i><span>Colaboradores</span></a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'TerminalPontoJornadaIndexView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-calendar-week"></i><span>Jornadas</span></a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'TerminalPontoCalendarioIndexView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-calendar-date"></i><span>Calendário da empresa</span></a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'EspelhoPontoReportView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-file-earmark-text"></i><span>Espelho de Ponto</span></a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'TerminalPontoVistoriaView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-camera"></i><span>Vistoria de Fotos</span></a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'TerminalPontoAjusteView' %}?client={{ request.ponto_demonstracao_empresa }}"><i class="bi bi-pencil-square"></i><span>Ajustes de Ponto</span></a></li>

@@ -4,9 +4,11 @@ from backend.Controller import TerminalPontoController as ponto
 from backend.Controller.TerminalPontoAjusteController import ajustePontoView
 from backend.Controller import TerminalPontoCalendarioController as calendario
 from backend.Controller import TerminalPontoVistoriaController as vistoria
+from backend.Controller.LoginController import logout_view
 
 
 urlpatterns = [
+    path('demonstracao/sair/', logout_view, name='pontoDemonstracaoLogout'),
     path('terminal/', ponto.terminalIndexView, name='TerminalPontoIndexView'),
     path('terminal/new', ponto.terminalFormView, name='TerminalPontoNewView'),
     path('terminal/edit/<int:item_id>', ponto.terminalFormView, name='TerminalPontoEditView'),
