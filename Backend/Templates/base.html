@@ -206,7 +206,12 @@
                 </li><!-- End Search Icon-->
 
                 {% if request.ponto_demonstracao %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'pontoDemonstracaoLogout' %}">Sair</a></li>
+                <li class="nav-item">
+                    <form method="post" action="{% url 'logoutAction' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sair</button>
+                    </form>
+                </li>
                 {% else %}
                 <li class="nav-item dropdown">
 
@@ -315,10 +320,13 @@
                         </li>
 
                         <li>
-                            <a class="dropdown-item d-flex align-items-center" href="#">
+                            <form method="post" action="{% url 'logoutAction' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item d-flex align-items-center">
                                 <i class="bi bi-box-arrow-right"></i>
-                                <span>Sign Out</span>
-                            </a>
+                                <span>Sair</span>
+                                </button>
+                            </form>
                         </li>
 
                     </ul><!-- End Profile Dropdown Items -->
@@ -588,16 +596,15 @@
                 </a>
             </li><!-- End Login Page Nav -->
 
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="{% url 'logoutAction' %}">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                    <span>Sair</span>
-                </a>
-            </li><!-- End Login Page Nav -->
-
-
-
             {% endif %}
+            <li class="nav-item">
+                <form method="post" action="{% url 'logoutAction' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link collapsed w-100 border-0 text-start">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sair</span>
+                    </button>
+                </form>
+            </li>
         </ul>
 
     </aside><!-- End Sidebar-->
