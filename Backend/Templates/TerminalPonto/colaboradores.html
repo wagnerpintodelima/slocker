@@ -1,5 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Terminal Ponto - Colaboradores{% endblock %}
+{% block css %}
+<style>
+  .colaborador-foto { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+</style>
+{% endblock %}
 {% block body %}
 <div class="pagetitle">
   <h1>Colaboradores</h1>
@@ -29,7 +34,7 @@
       {% for item in data %}
       <tr>
         <td>{% if item.foto %}
-          <img class="rounded-circle object-fit-cover" width="40" height="40" loading="lazy" alt="" src="{% url 'TerminalPontoColaboradorFotoView' item.pk %}?client={{ empresa.pk }}">
+          <img class="colaborador-foto" width="48" height="48" loading="lazy" alt="" src="{% url 'TerminalPontoColaboradorFotoView' item.pk %}?client={{ empresa.pk }}">
           {% else %}<i class="bi bi-person-circle fs-4 text-secondary" aria-hidden="true"></i>{% endif %}
         </td>
         <td><code>{{ item.codigo }}</code></td>
