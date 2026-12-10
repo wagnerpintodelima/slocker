@@ -2,7 +2,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.db.models import Count, Max, Q
+from django.db.models import Count, F, Max, Q
 from django.db.models.functions import TruncHour
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
@@ -153,64 +153,58 @@ def mapaAgroLineView(request):
 
 
 @login_required
+@require_GET
+@never_cache
 def mapaAgroLineDevicesAction(request):
-    updated_since = datetime.now() - timedelta(hours=24)
-    registers = (
-        AtronDeviceRegister.objects
-        .filter(status=0, updated_at__gte=updated_since)
-        .exclude(lat__isnull=True)
-        .exclude(lon__isnull=True)
-        .exclude(lat='')
-        .exclude(lon='')
-        .order_by('-updated_at')
+    registros = AtronDeviceRegister.objects.order_by(F('updated_at').desc(nulls_last=True), '-pk').values(
+        'id', 'device_number', 'version_current', 'lat', 'lon', 'satellites', 'updated_at',
     )
-
-    def parse_coordinate(value):
-        if value is None:
-            return None
-
-        match = re.search(r'-?\d+(?:[,.]\d+)?', str(value))
-        if not match:
-            return None
-
-        try:
-            return float(match.group(0).replace(',', '.'))
-        except ValueError:
-            return None
-
     devices = []
-    skipped = []
-    for register in registers:
-        latitude = parse_coordinate(register.lat)
-        longitude = parse_coordinate(register.lon)
+    vistos = set()
+    total_found = total_skipped = 0
+    for registro in registros:
+        total_found += 1
+        numero = registro['device_number']
+        if not numero or numero in vistos:
+            total_skipped += 1
+            continue
+        vistos.add(numero)
 
-        if latitude is None or longitude is None:
-            skipped.append({
-                'id': register.id,
-                'device_number': register.device_number,
-                'lat': register.lat,
-                'lon': register.lon,
-            })
+        latitude = coordenada_agroline(registro['lat'], 90)
+        longitude = coordenada_agroline(registro['lon'], 180)
+        if latitude is None or longitude is None or (latitude, longitude) == COORDENADA_PADRAO_AGROLINE:
+            total_skipped += 1
             continue
 
+        atualizado = registro['updated_at']
         devices.append({
-            'id': register.id,
-            'device_number': register.device_number,
-            'version_current': register.version_current,
+            'id': registro['id'],
+            'device_number': numero,
+            'version_current': registro['version_current'],
             'latitude': latitude,
             'longitude': longitude,
-            'satellites': register.satellites,
-            'updated_at': register.updated_at.strftime('%d/%m/%Y %H:%M:%S') if register.updated_at else '',
+            'satellites': registro['satellites'],
+            'updated_at': atualizado.strftime('%d/%m/%Y %H:%M:%S') if atualizado else '',
         })
 
     return JsonResponse({
         'status': 200,
         'updated_at': datetime.now().strftime('%d/%m/%Y %H:%M:%S'),
-        'total_found': registers.count(),
-        'total_skipped': len(skipped),
-        'skipped': skipped,
+        'total_found': total_found,
+        'total_skipped': total_skipped,
         'devices': devices,
     })
+
+
+COORDENADA_PADRAO_AGROLINE = (-26.2075921, -52.6993134)
+
+
+def coordenada_agroline(valor, limite):
+    texto = str(valor).strip() if valor is not None else ''
+    if not re.fullmatch(r'[+-]?[0-9]+(?:[,.][0-9]+)?', texto):
+        return None
+    coordenada = float(texto.replace(',', '.'))
+    return coordenada if -limite <= coordenada <= limite else None
 
 
 def epoch_milissegundos(instante):
