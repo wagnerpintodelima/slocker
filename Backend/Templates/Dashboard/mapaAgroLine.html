@@ -72,14 +72,20 @@
     
     <div class="col-lg-12">
       <div class="mapa-agroline-container" id="mapaAgroLineContainer">
-        <div class="mapa-agroline-toolbar">
+        <div class="mapa-agroline-toolbar d-flex gap-2">
+          <button class="btn btn-light btn-sm shadow-sm" id="agrolineAudioToggle" type="button" hidden>
+            <i class="bi bi-volume-up" aria-hidden="true"></i> <span>Ativar som</span>
+          </button>
           <button class="btn btn-secondary btn-sm shadow-sm" id="toggleMapFullscreen" type="button">
             <i class="bi bi-fullscreen"></i> Maximizar mapa
           </button>
         </div>
         <div class="alert alert-light border shadow-sm py-2 px-3 mb-0 small mapa-agroline-status" id="mapaAgroLineStatus">
-          Carregando dispositivos...
+          <div id="agrolineLocalizacoes">Carregando dispositivos…</div>
+          <div class="text-muted" id="agrolineConexao" role="status">Conectando aos handshakes…</div>
+          <div id="agrolineUltimoHandshake"></div>
         </div>
+        <audio id="agrolineSom" preload="auto" src="{% static 'backend/Audio/new-gps.mp3' %}"></audio>
         <div id="map"></div>
       </div>
     </div>
@@ -102,12 +108,21 @@
   document.addEventListener('DOMContentLoaded', function () {
     const mapContainer = document.getElementById('mapaAgroLineContainer');
     const toggleFullscreenButton = document.getElementById('toggleMapFullscreen');
-    const statusBox = document.getElementById('mapaAgroLineStatus');
+    const statusLocalizacoes = document.getElementById('agrolineLocalizacoes');
+    const statusConexao = document.getElementById('agrolineConexao');
+    const ultimoHandshake = document.getElementById('agrolineUltimoHandshake');
+    const audio = document.getElementById('agrolineSom');
+    const botaoSom = document.getElementById('agrolineAudioToggle');
     const devicesUrl = "{% url 'mapaAgroLineDevicesAction' %}";
     const map = L.map('map').setView([20, 0], 2);
     const deviceMarkers = L.layerGroup().addTo(map);
-    let lastDevices = '';
-    let framed = false;
+    const eventosUrl = "{% url 'mapaAgroLineEventosAction' %}";
+    const localizacoes = new Map();
+    const grupos = new Map();
+    const eventosDuranteCarga = new Map();
+    let carregando = true;
+    let eventos;
+    let somAtivo = false;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -139,37 +154,56 @@
       return popup;
     }
 
-    function updateDevicesOnMap(devices) {
-      const signature = JSON.stringify(devices);
-      if (signature === lastDevices) return;
-      lastDevices = signature;
+    function chaveLocalizacao(device) {
+      return device.latitude + ',' + device.longitude;
+    }
 
-      const groups = new Map();
-      devices.forEach((device) => {
-        const key = device.latitude + ',' + device.longitude;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(device);
-      });
-
-      deviceMarkers.clearLayers();
-      const bounds = [];
-      groups.forEach((group) => {
-        const position = [group[0].latitude, group[0].longitude];
-        bounds.push(position);
-        const icon = L.divIcon({
-          className: 'mapa-agroline-marcador',
-          html: String(group.length),
-          iconSize: [24, 24]
-        });
-        L.marker(position, { icon, title: group.length + ' GPS no local' })
-          .addTo(deviceMarkers)
-          .bindPopup(() => buildDevicePopup(group), { maxHeight: 300 });
-      });
-
-      if (!framed && bounds.length) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-        framed = true;
+    function atualizarMarcador(chave, grupo) {
+      const quantidade = grupo.devices.size;
+      if (!quantidade) {
+        deviceMarkers.removeLayer(grupo.marker);
+        grupos.delete(chave);
+        return;
       }
+
+      const icon = L.divIcon({
+        className: 'mapa-agroline-marcador',
+        html: String(quantidade),
+        iconSize: [24, 24]
+      });
+      if (grupo.marker) {
+        if (grupo.marker.options.icon.options.html !== String(quantidade)) grupo.marker.setIcon(icon);
+        if (grupo.marker.isPopupOpen()) grupo.marker.setPopupContent(buildDevicePopup([...grupo.devices.values()]));
+      } else {
+        grupo.marker = L.marker(grupo.position, { icon })
+          .addTo(deviceMarkers)
+          .bindPopup(() => buildDevicePopup([...grupo.devices.values()]), { maxHeight: 300 });
+      }
+    }
+
+    function plotarGps(device) {
+      const numero = device.device_number;
+      const anterior = localizacoes.get(numero);
+      const chave = chaveLocalizacao(device);
+      if (anterior && chaveLocalizacao(anterior) !== chave) {
+        const chaveAntiga = chaveLocalizacao(anterior);
+        const grupoAntigo = grupos.get(chaveAntiga);
+        grupoAntigo.devices.delete(numero);
+        atualizarMarcador(chaveAntiga, grupoAntigo);
+      }
+
+      if (!grupos.has(chave)) {
+        grupos.set(chave, { devices: new Map(), position: [device.latitude, device.longitude] });
+      }
+      const grupo = grupos.get(chave);
+      grupo.devices.set(numero, device);
+      localizacoes.set(numero, device);
+      atualizarMarcador(chave, grupo);
+    }
+
+    function atualizarTotal() {
+      const total = localizacoes.size;
+      statusLocalizacoes.textContent = total === 1 ? '1 GPS com localização' : total + ' GPSs com localização';
     }
 
     async function loadDevices() {
@@ -177,12 +211,69 @@
         const response = await fetch(devicesUrl, { cache: 'no-store' });
         if (!response.ok || response.redirected) throw new Error('Falha ao consultar GPSs.');
         const data = await response.json();
-        updateDevicesOnMap(data.devices);
-        const label = data.devices.length === 1 ? '1 GPS com localização' : data.devices.length + ' GPSs com localização';
-        statusBox.textContent = label + ' · Consultado em ' + data.updated_at;
+        data.devices.forEach(plotarGps);
+        eventosDuranteCarga.forEach(plotarGps);
+        if (grupos.size) {
+          map.fitBounds([...grupos.values()].map((grupo) => grupo.position), { padding: [40, 40], maxZoom: 13 });
+        }
+        atualizarTotal();
       } catch {
-        statusBox.textContent = 'Não foi possível atualizar os dispositivos.';
+        statusLocalizacoes.textContent = 'Não foi possível carregar as localizações iniciais.';
+      } finally {
+        carregando = false;
+        eventosDuranteCarga.clear();
       }
+    }
+
+    async function tocarSom() {
+      audio.currentTime = 0;
+      await audio.play();
+    }
+
+    function definirSom(ativo) {
+      somAtivo = ativo;
+      botaoSom.querySelector('span').textContent = ativo ? 'Desativar som' : 'Ativar som';
+      botaoSom.querySelector('i').className = ativo ? 'bi bi-volume-mute' : 'bi bi-volume-up';
+    }
+
+    if (audio.canPlayType('audio/mpeg')) {
+      botaoSom.hidden = false;
+      botaoSom.addEventListener('click', async () => {
+        if (somAtivo) {
+          audio.pause();
+          definirSom(false);
+          return;
+        }
+        botaoSom.disabled = true;
+        try {
+          await tocarSom();
+          definirSom(true);
+        } catch {
+          botaoSom.querySelector('span').textContent = 'Tentar ativar som';
+        } finally {
+          botaoSom.disabled = false;
+        }
+      });
+    }
+
+    function abrirEventos() {
+      eventos = new EventSource(eventosUrl);
+      eventos.onopen = () => { statusConexao.textContent = 'Handshakes ao vivo'; };
+      eventos.onerror = () => {
+        statusConexao.textContent = eventos.readyState === EventSource.CLOSED
+          ? 'Conexão encerrada. Reabra o mapa para retomar.'
+          : 'Reconectando aos handshakes…';
+      };
+      eventos.addEventListener('handshake', (mensagem) => {
+        const evento = JSON.parse(mensagem.data);
+        if (evento.device) {
+          if (carregando) eventosDuranteCarga.set(evento.device_number, evento.device);
+          plotarGps(evento.device);
+          atualizarTotal();
+        }
+        ultimoHandshake.textContent = 'Último handshake: ' + evento.device_number;
+        if (somAtivo) tocarSom().catch(() => definirSom(false));
+      });
     }
 
     const updateFullscreenButton = function () {
@@ -211,7 +302,12 @@
     document.addEventListener('fullscreenchange', updateFullscreenButton);
 
     setTimeout(updateMapSize, 100);
+    abrirEventos();
     loadDevices();
+    window.addEventListener('pagehide', () => eventos.close());
+    window.addEventListener('pageshow', (evento) => {
+      if (evento.persisted) abrirEventos();
+    });
   });
 </script>
 

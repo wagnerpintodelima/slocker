@@ -2,17 +2,18 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.db import connections
 from django.db.models import Count, F, Max, Q
 from django.db.models.functions import TruncHour
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.utils import timezone
 from backend.models import V2, Sensor, Tela, ViagemInstalacaoKitChild, AtronDevice, AtronDeviceRegister, Log, Call, Tecnico, AuthUser, PosVenda
 from backend.models import AtronUpdate, TerminalPonto, TerminalPontoHermes, TerminalPontoTemperatura
+from backend.agroline_eventos import CAMPOS_LOCALIZACAO, localizacao_agroline, ouvir_handshakes
 from backend.terminal_ponto_hermes import ESTADOS
 from datetime import datetime, timedelta
-import re
 
 
 @login_required
@@ -157,7 +158,7 @@ def mapaAgroLineView(request):
 @never_cache
 def mapaAgroLineDevicesAction(request):
     registros = AtronDeviceRegister.objects.order_by(F('updated_at').desc(nulls_last=True), '-pk').values(
-        'id', 'device_number', 'version_current', 'lat', 'lon', 'satellites', 'updated_at',
+        *CAMPOS_LOCALIZACAO,
     )
     devices = []
     vistos = set()
@@ -170,22 +171,11 @@ def mapaAgroLineDevicesAction(request):
             continue
         vistos.add(numero)
 
-        latitude = coordenada_agroline(registro['lat'], 90)
-        longitude = coordenada_agroline(registro['lon'], 180)
-        if latitude is None or longitude is None or (latitude, longitude) == COORDENADA_PADRAO_AGROLINE:
+        localizacao = localizacao_agroline(registro)
+        if localizacao is None:
             total_skipped += 1
             continue
-
-        atualizado = registro['updated_at']
-        devices.append({
-            'id': registro['id'],
-            'device_number': numero,
-            'version_current': registro['version_current'],
-            'latitude': latitude,
-            'longitude': longitude,
-            'satellites': registro['satellites'],
-            'updated_at': atualizado.strftime('%d/%m/%Y %H:%M:%S') if atualizado else '',
-        })
+        devices.append(localizacao)
 
     return JsonResponse({
         'status': 200,
@@ -196,15 +186,14 @@ def mapaAgroLineDevicesAction(request):
     })
 
 
-COORDENADA_PADRAO_AGROLINE = (-26.2075921, -52.6993134)
-
-
-def coordenada_agroline(valor, limite):
-    texto = str(valor).strip() if valor is not None else ''
-    if not re.fullmatch(r'[+-]?[0-9]+(?:[,.][0-9]+)?', texto):
-        return None
-    coordenada = float(texto.replace(',', '.'))
-    return coordenada if -limite <= coordenada <= limite else None
+@login_required
+@require_GET
+@never_cache
+def mapaAgroLineEventosAction(request):
+    parametros = connections['default'].get_connection_params()
+    resposta = StreamingHttpResponse(ouvir_handshakes(parametros), content_type='text/event-stream')
+    resposta['X-Accel-Buffering'] = 'no'
+    return resposta
 
 
 def epoch_milissegundos(instante):

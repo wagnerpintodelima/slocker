@@ -11,6 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.core import signing
+from backend.agroline_eventos import notificar_handshake
 from backend.models import Automation, HU, AtronDeviceRegister, Slot, AtronUpdate, AtronDevice, AtronDownload
 from backend.Controller.MQTTController import mqttSendDataToDevice, remover_acentos, generate_password
 from django.views.decorators.http import require_http_methods
@@ -145,7 +146,8 @@ def handshake(request):
             atronDevice.atron_device_register.lon = lon
             atronDevice.atron_device_register.version_current = version
             atronDevice.atron_device_register.updated_at = timezone.now()
-            atronDevice.atron_device_register.save()   
+            atronDevice.atron_device_register.save()
+            notificar_handshake(atronDevice.atron_device_register)
             
             if atronDevice.status == 0:
                 return JsonResponse({
