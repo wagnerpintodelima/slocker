@@ -50,6 +50,30 @@
     box-shadow: 0 2px 6px #172b4355;
   }
 
+  .mapa-agroline-marcador--ao-vivo {
+    background: #087a54;
+    border-color: #dbfff0;
+    z-index: 1;
+  }
+
+  .mapa-agroline-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .8rem;
+    margin-top: .25rem;
+  }
+
+  .mapa-agroline-legenda i {
+    display: inline-block;
+    width: .65rem;
+    height: .65rem;
+    margin-right: .25rem;
+    border-radius: 50%;
+    background: #1263b6;
+  }
+
+  .mapa-agroline-legenda .gps-ao-vivo { background: #087a54; }
+
   #map {
     width: 100%;
     height: 100%;
@@ -86,6 +110,10 @@
           <div id="agrolineLocalizacoes">Carregando dispositivos…</div>
           <div class="text-muted" id="agrolineConexao" role="status">Conectando aos handshakes…</div>
           <div id="agrolineUltimoHandshake"></div>
+          <div class="mapa-agroline-legenda">
+            <span><i aria-hidden="true"></i>Já no mapa</span>
+            <span><i class="gps-ao-vivo" aria-hidden="true"></i>Recebido ao vivo</span>
+          </div>
         </div>
         <audio id="agrolineSom" preload="auto" src="{% static 'backend/Audio/new-gps.mp3' %}"></audio>
         <div id="map"></div>
@@ -121,6 +149,7 @@
     const eventosUrl = "{% url 'mapaAgroLineEventosAction' %}";
     const localizacoes = new Map();
     const numeroPorGps = new Map();
+    const gpsAoVivo = new Set();
     const grupos = new Map();
     const eventosDuranteCarga = new Map();
     let carregando = true;
@@ -141,6 +170,7 @@
         if (index) popup.append(document.createElement('hr'));
         const title = document.createElement('strong');
         title.textContent = '#' + numeroPorGps.get(device.device_number) + ' · GPS ' + device.device_number;
+        if (gpsAoVivo.has(device.device_number)) title.textContent += ' · Ao vivo';
         popup.append(title);
         [
           'Versão: ' + (device.version_current || '—'),
@@ -172,13 +202,16 @@
       const primeiroNumero = Math.min(...[...grupo.devices.keys()].map((gps) => numeroPorGps.get(gps)));
       const rotulo = quantidade === 1 ? String(primeiroNumero) : primeiroNumero + ' +' + (quantidade - 1);
       const largura = Math.max(26, 12 + rotulo.length * 7);
+      const aoVivo = [...grupo.devices.keys()].some((gps) => gpsAoVivo.has(gps));
+      const classe = 'mapa-agroline-marcador' + (aoVivo ? ' mapa-agroline-marcador--ao-vivo' : '');
       const icon = L.divIcon({
-        className: 'mapa-agroline-marcador',
+        className: classe,
         html: rotulo,
         iconSize: [largura, 26]
       });
       if (grupo.marker) {
-        if (grupo.marker.options.icon.options.html !== rotulo) grupo.marker.setIcon(icon);
+        const anterior = grupo.marker.options.icon.options;
+        if (anterior.html !== rotulo || anterior.className !== classe) grupo.marker.setIcon(icon);
         if (grupo.marker.isPopupOpen()) grupo.marker.setPopupContent(buildDevicePopup([...grupo.devices.values()]));
       } else {
         grupo.marker = L.marker(grupo.position, { icon })
@@ -206,6 +239,18 @@
       grupo.devices.set(numero, device);
       localizacoes.set(numero, device);
       atualizarMarcador(chave, grupo);
+      return grupo.marker;
+    }
+
+    function pulsarMarcador(marker) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const elemento = marker.getElement();
+      if (elemento && elemento.animate) {
+        elemento.animate([
+          { boxShadow: '0 0 0 0 rgba(8, 122, 84, .55)' },
+          { boxShadow: '0 0 0 12px rgba(8, 122, 84, 0)' }
+        ], { duration: 650, iterations: 2, easing: 'ease-out' });
+      }
     }
 
     function atualizarTotal() {
@@ -275,7 +320,8 @@
         const evento = JSON.parse(mensagem.data);
         if (evento.device) {
           if (carregando) eventosDuranteCarga.set(evento.device_number, evento.device);
-          plotarGps(evento.device);
+          gpsAoVivo.add(evento.device_number);
+          pulsarMarcador(plotarGps(evento.device));
           atualizarTotal();
         }
         ultimoHandshake.textContent = 'Último handshake: ' + evento.device_number;
