@@ -104,7 +104,6 @@
     const toggleFullscreenButton = document.getElementById('toggleMapFullscreen');
     const statusBox = document.getElementById('mapaAgroLineStatus');
     const devicesUrl = "{% url 'mapaAgroLineDevicesAction' %}";
-    const refreshIntervalMs = 15000;
     const map = L.map('map').setView([20, 0], 2);
     const deviceMarkers = L.layerGroup().addTo(map);
     let lastDevices = '';
@@ -183,8 +182,6 @@
         statusBox.textContent = label + ' · Consultado em ' + data.updated_at;
       } catch {
         statusBox.textContent = 'Não foi possível atualizar os dispositivos.';
-      } finally {
-        setTimeout(loadDevices, refreshIntervalMs);
       }
     }
 
