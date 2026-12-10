@@ -109,7 +109,10 @@
         <div class="alert alert-light border shadow-sm py-2 px-3 mb-0 small mapa-agroline-status" id="mapaAgroLineStatus">
           <div id="agrolineLocalizacoes">Carregando dispositivos…</div>
           <div class="text-muted" id="agrolineConexao" role="status">Conectando aos handshakes…</div>
-          <div id="agrolineUltimoHandshake"></div>
+          <div id="agrolineUltimoHandshake" class="text-break"></div>
+          <button id="agrolineVerGps" type="button" class="btn btn-sm btn-outline-success mt-1" hidden>
+            <i class="bi bi-geo-alt" aria-hidden="true"></i> Ver no mapa
+          </button>
           <div class="mapa-agroline-legenda">
             <span><i aria-hidden="true"></i>Já no mapa</span>
             <span><i class="gps-ao-vivo" aria-hidden="true"></i>Recebido ao vivo</span>
@@ -141,6 +144,7 @@
     const statusLocalizacoes = document.getElementById('agrolineLocalizacoes');
     const statusConexao = document.getElementById('agrolineConexao');
     const ultimoHandshake = document.getElementById('agrolineUltimoHandshake');
+    const verGps = document.getElementById('agrolineVerGps');
     const audio = document.getElementById('agrolineSom');
     const botaoSom = document.getElementById('agrolineAudioToggle');
     const devicesUrl = "{% url 'mapaAgroLineDevicesAction' %}";
@@ -154,6 +158,7 @@
     const eventosDuranteCarga = new Map();
     let carregando = true;
     let eventos;
+    let ultimoGpsLocalizado;
     let somAtivo = false;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -324,10 +329,21 @@
           pulsarMarcador(plotarGps(evento.device));
           atualizarTotal();
         }
-        ultimoHandshake.textContent = 'Último handshake: ' + evento.device_number;
+        ultimoGpsLocalizado = evento.device || null;
+        ultimoHandshake.textContent = 'Último handshake: ' + evento.device_number +
+          (ultimoGpsLocalizado ? '' : ' · Sem posição válida');
+        verGps.hidden = !ultimoGpsLocalizado;
         if (somAtivo) tocarSom().catch(() => definirSom(false));
       });
     }
+
+    verGps.addEventListener('click', () => {
+      if (!ultimoGpsLocalizado) return;
+      const grupo = grupos.get(chaveLocalizacao(ultimoGpsLocalizado));
+      if (!grupo) return;
+      map.setView(grupo.position, Math.max(map.getZoom(), 10));
+      grupo.marker.openPopup();
+    });
 
     const updateFullscreenButton = function () {
       const isFullscreen = document.fullscreenElement === mapContainer;
