@@ -22,10 +22,13 @@ def coordenada_agroline(valor, limite):
     return coordenada if -limite <= coordenada <= limite else None
 
 
-def localizacao_agroline(registro):
+def localizacao_agroline(registro, incluir_padrao=False):
     latitude = coordenada_agroline(registro['lat'], 90)
     longitude = coordenada_agroline(registro['lon'], 180)
-    if latitude is None or longitude is None or (latitude, longitude) == COORDENADA_PADRAO_AGROLINE:
+    if latitude is None or longitude is None:
+        return None
+    padrao = (latitude, longitude) == COORDENADA_PADRAO_AGROLINE
+    if padrao and not incluir_padrao:
         return None
     atualizado = registro['updated_at']
     return {
@@ -34,6 +37,7 @@ def localizacao_agroline(registro):
         'version_current': registro['version_current'],
         'latitude': latitude,
         'longitude': longitude,
+        'coordenada_padrao': padrao,
         'satellites': registro['satellites'],
         'updated_at': atualizado.strftime('%d/%m/%Y %H:%M:%S') if atualizado else '',
     }
@@ -43,7 +47,7 @@ def notificar_handshake(registro):
     dados = {campo: getattr(registro, campo) for campo in CAMPOS_LOCALIZACAO}
     evento = json.dumps({
         'device_number': registro.device_number,
-        'device': localizacao_agroline(dados),
+        'device': localizacao_agroline(dados, incluir_padrao=True),
     }, ensure_ascii=True)
 
     def publicar():

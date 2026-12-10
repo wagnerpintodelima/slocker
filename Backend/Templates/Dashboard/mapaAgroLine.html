@@ -181,6 +181,7 @@
           'Versão: ' + (device.version_current || '—'),
           'Latitude: ' + device.latitude,
           'Longitude: ' + device.longitude,
+          ...(device.coordenada_padrao ? ['Coordenada padrão do equipamento'] : []),
           'Satélites: ' + (device.satellites ?? '—'),
           'Último contato registrado: ' + (device.updated_at || '—')
         ].forEach((text) => {
