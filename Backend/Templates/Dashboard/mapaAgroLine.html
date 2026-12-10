@@ -44,7 +44,9 @@
     border-radius: 50%;
     background: #1263b6;
     color: #fff;
+    font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
     box-shadow: 0 2px 6px #172b4355;
   }
 
@@ -118,6 +120,7 @@
     const deviceMarkers = L.layerGroup().addTo(map);
     const eventosUrl = "{% url 'mapaAgroLineEventosAction' %}";
     const localizacoes = new Map();
+    const numeroPorGps = new Map();
     const grupos = new Map();
     const eventosDuranteCarga = new Map();
     let carregando = true;
@@ -137,7 +140,7 @@
       devices.forEach((device, index) => {
         if (index) popup.append(document.createElement('hr'));
         const title = document.createElement('strong');
-        title.textContent = 'GPS ' + device.device_number;
+        title.textContent = '#' + numeroPorGps.get(device.device_number) + ' · GPS ' + device.device_number;
         popup.append(title);
         [
           'Versão: ' + (device.version_current || '—'),
@@ -166,13 +169,16 @@
         return;
       }
 
+      const primeiroNumero = Math.min(...[...grupo.devices.keys()].map((gps) => numeroPorGps.get(gps)));
+      const rotulo = quantidade === 1 ? String(primeiroNumero) : primeiroNumero + ' +' + (quantidade - 1);
+      const largura = Math.max(26, 12 + rotulo.length * 7);
       const icon = L.divIcon({
         className: 'mapa-agroline-marcador',
-        html: String(quantidade),
-        iconSize: [24, 24]
+        html: rotulo,
+        iconSize: [largura, 26]
       });
       if (grupo.marker) {
-        if (grupo.marker.options.icon.options.html !== String(quantidade)) grupo.marker.setIcon(icon);
+        if (grupo.marker.options.icon.options.html !== rotulo) grupo.marker.setIcon(icon);
         if (grupo.marker.isPopupOpen()) grupo.marker.setPopupContent(buildDevicePopup([...grupo.devices.values()]));
       } else {
         grupo.marker = L.marker(grupo.position, { icon })
@@ -183,6 +189,7 @@
 
     function plotarGps(device) {
       const numero = device.device_number;
+      if (!numeroPorGps.has(numero)) numeroPorGps.set(numero, numeroPorGps.size + 1);
       const anterior = localizacoes.get(numero);
       const chave = chaveLocalizacao(device);
       if (anterior && chaveLocalizacao(anterior) !== chave) {
